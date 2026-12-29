@@ -1,5 +1,9 @@
 // Réglage du rédacteur. Avec ESSAI_REDACTEUR=1, le serveur écrit au démarrage quelques sites d'exemple avec le vrai Claude
 // et les range dans le journal, une ligne par morceau. Les commerces sont inventés : rien n'est publié ni enregistré.
+// Une valeur ne sert qu'une fois (ESSAI_REDACTEUR=2, puis 3…) : un redémarrage ne refait pas les mêmes appels.
+import { existsSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { C } from './config.js';
 import { ecrisSite } from './generation.js';
 
 export const EXEMPLES = [
@@ -10,7 +14,8 @@ export const EXEMPLES = [
   { fiche: { nom: 'Le Comptoir des Halles', metier: 'restaurant', ville: 'Albi', rue: '3 rue Émile Grand', cp: '81000', horaires: 'Tu-Sa 12:00-14:00,19:30-21:30' }, notes: 'Cuisine du marché, carte courte qui change chaque semaine. Formule du midi 19 €. Cassoulet le jeudi. Terrasse sous les platanes. 28 couverts. Vins de Gaillac au verre.' },
 ];
 
-export async function essais() {
+export async function essais(tour = process.env.ESSAI_REDACTEUR || '1') {
+  const marque = join(C.donnees, 'tmp', 'essai-redacteur-' + String(tour).replace(/[^a-z0-9]/gi, '').slice(0, 20)); if (existsSync(marque)) return; writeFileSync(marque, new Date().toISOString());
   for (const { fiche, notes } of EXEMPLES) {
     const trace = [], t = Date.now(); let r; try { r = await ecrisSite(fiche, {}, notes, trace); } catch (e) { console.log('ESSAI_REDACTEUR', JSON.stringify({ metier: fiche.metier, erreur: e.message })); continue; }
     const c = r.contenu, dit = (quoi, x) => console.log('ESSAI_REDACTEUR', JSON.stringify({ metier: fiche.metier, quoi, ...x }));

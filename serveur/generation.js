@@ -26,7 +26,7 @@ Vérité
 Formats
 - accroche : 45 caractères au plus. Ce qu'on y fait ou ce que le client y gagne, pas un slogan.
 - phrase : 110 caractères au plus. Elle complète l'accroche avec le lieu ou le moment.
-- offre : 5 à 7 prestations, les plus demandées d'abord. Prends celles que donnent les notes et la fiche, puis celles des textes actuels, et n'en ajoute aucune autre. nom : 30 caractères au plus. detail : 90 au plus, ce qui est compris ou pour qui c'est. prix : seulement s'il est dans les notes, écrit comme « 12 € », sinon une chaîne vide.
+- offre : 5 à 7 prestations, les plus demandées d'abord. D'abord celles que donnent les notes et la fiche. Complète avec celles des textes actuels seulement s'il en manque pour arriver à cinq, et n'en invente aucune. nom : 30 caractères au plus. detail : 90 au plus, ce qui est compris ou pour qui c'est. prix : seulement s'il est dans les notes, écrit comme « 12 € », ou « dès 12 € » quand les notes disent « à partir de », sinon une chaîne vide.
 - apropos.texte : 3 à 5 phrases, 450 caractères au plus. D'abord ce que le client trouve en arrivant, ou ce qui se passe quand il appelle (sans écrire « vous poussez la porte »), ensuite ce que les notes apprennent, le plus utile d'abord. Ne redonne ni l'adresse ni les horaires : ils sont déjà sur la page. Jamais d'histoire inventée.
 - seo.titre : 60 caractères au plus, avec le métier et la ville. seo.description : 150 au plus, avec ce qu'on y fait et comment venir.
 
@@ -76,6 +76,7 @@ export async function essaieRedacteur() {
   try { await claude('Tu réponds en JSON.', 'Renvoie {"ok": true}.', S({ ok: { type: 'boolean' } }), 50); console.log(`Rédacteur : la clé répond (${C.claude.modele}).`); } catch (e) { console.error('Rédacteur : la clé ne répond pas :', e.message); }
   return sante.redacteur;
 }
+const point = s => { s = String(s || '').trim(); return !s || /[.?…:]$/.test(s) ? s : s + '.'; };   // une accroche finit par un point, comme celles du métier
 const SCHEMA = S({ accroche: t, phrase: t, offre: S({ titre: t, items: { type: 'array', items: S({ nom: t, detail: t, prix: t }) } }), apropos: S({ titre: t, texte: t }), legendes: { type: 'array', items: S({ titre: t, texte: t }) }, seo: S({ titre: t, description: t }) });
 
 /** `trace`, s'il est donné, reçoit ce que chaque jet avait de travers : il sert au réglage, pas aux clients. */
@@ -86,7 +87,7 @@ export async function ecrisSite(fiche, choix = {}, notes = '', trace) {
     const connu = JSON.stringify(fiche) + ' ' + notes + ' ' + JSON.stringify([base.accroche, base.phrase, base.offre, base.apropos, base.horaires]); let x = await claude(REGLES_TEXTE, demande, SCHEMA), D = defauts(x, connu); trace?.push({ jet: 1, defauts: D, accroche: x.accroche });
     if (D.length) { try { const y = await claude(REGLES_TEXTE, `${demande}\n\n<premier_jet>\n${JSON.stringify(x)}\n</premier_jet>\nCe premier jet a des défauts. Corrige-les sans toucher au reste et renvoie le site entier :\n- ${D.join('\n- ')}`, SCHEMA); if (defauts(y, connu).length <= D.length) x = y; } catch (e) { console.error('claude, correction', e.message); } D = defauts(x, connu); trace?.push({ jet: 2, defauts: D }); }
     const faux = D.some(d => d.startsWith('nombre absent')), N = String(notes).replace(/\./g, ','), prixVrai = p => { const n = String(p || '').replace(/\s/g, '').replace('.', ',').match(/\d+(?:,\d+)?/); return n && new RegExp(`(^|[^\\d,])${n[0]}(?!\\d|,\\d)`).test(N) ? String(p) : ''; };   // un nombre inventé ne passe jamais : on garde alors les textes du métier
-    return { contenu: nettoie({ ...base, accroche: (!faux && x.accroche) || base.accroche, phrase: (!faux && x.phrase) || base.phrase, offre: { ...base.offre, titre: x.offre.titre || base.offre.titre, items: !faux && x.offre.items.length ? x.offre.items.map(i => ({ nom: i.nom, detail: i.detail, prix: prixVrai(i.prix) })) : base.offre.items }, apropos: { titre: x.apropos.titre || base.apropos.titre, texte: (!faux && x.apropos.texte) || base.apropos.texte }, legendes: F && x.legendes.length === F.l.length ? x.legendes : base.legendes, seo: x.seo }), par: 'claude', ...(faux ? { alerte: 'Le rédacteur a écrit un chiffre qui n’est ni dans la fiche ni dans tes notes : le site garde les textes du métier.' } : {}) };
+    return { contenu: nettoie({ ...base, accroche: point((!faux && x.accroche) || base.accroche), phrase: (!faux && x.phrase) || base.phrase, offre: { ...base.offre, titre: x.offre.titre || base.offre.titre, items: !faux && x.offre.items.length ? x.offre.items.map(i => ({ nom: i.nom, detail: i.detail, prix: prixVrai(i.prix) })) : base.offre.items }, apropos: { titre: x.apropos.titre || base.apropos.titre, texte: (!faux && x.apropos.texte) || base.apropos.texte }, legendes: F && x.legendes.length === F.l.length ? x.legendes : base.legendes, seo: x.seo }), par: 'claude', ...(faux ? { alerte: 'Le rédacteur a écrit un chiffre qui n’est ni dans la fiche ni dans tes notes : le site garde les textes du métier.' } : {}) };
   }
   catch (e) { console.error('claude', e.message); return { contenu: base, par: 'modele', alerte: 'Le rédacteur n’a pas répondu : le site utilise les textes du métier.' }; }
 }
