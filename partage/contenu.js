@@ -1,6 +1,6 @@
 // Le contenu d'un site : création depuis une fiche, nettoyage, liste de ce qu'il reste à confirmer.
 import { metier, ACTIONS } from './metiers.js';
-import { FILMS, legendes, PALETTES, STYLES, ECRITURES, reglages, photosMetier } from './modeles.js';
+import { FILMS, legendes, PALETTES, STYLES, ECRITURES, reglages, photosMetier, photoLigne, illustre } from './modeles.js';
 import { telJoli, horairesOsm, hexa, courrielOk } from './outils.js';
 
 const LIEU = { bouche: 'La maison', beaute: 'Le salon', batiment: 'L’entreprise', roues: 'L’atelier', accueil: 'Le lieu', boutique: 'La boutique', sante: 'Le cabinet', service: 'L’agence', institut: 'L’institut', tatoueur: 'Le studio', photographe: 'Le studio', sport: 'La salle', autoecole: 'L’école', maroquinerie: 'L’atelier', cordonnier: 'L’atelier', couture: 'L’atelier', ceramiste: 'L’atelier', menuisier: 'L’atelier', vignoble: 'Le domaine', toiletteur: 'Le salon', bureau: 'L’équipe', caviste: 'La cave' };
@@ -12,7 +12,7 @@ export function contenuDepuisFiche(p, choix = {}) {
     v: 1, metier: m.id, style: r.style, ecriture: r.ecriture, palette: r.palette, couleurs: { fond: pal.fond, encre: pal.encre, accent: pal.accent }, film: r.film, legendes: legendes(r.film, m.id),
     nom: p.nom || 'Votre commerce', accroche: mots(m.a[(choix.variante || 0) % m.a.length], p), phrase: mots(m.s, p), action: m.act,
     tel: telJoli(p.tel), courriel: p.courriel || '', rue: p.rue || '', cp: p.cp || '', ville: p.ville || '', lat: p.lat ?? null, lng: p.lng ?? null, horaires: horairesOsm(p.horaires),
-    offre: { titre: m.o[0], note: '', vedettes: '', items: m.o.slice(1).map(([nom, detail]) => ({ nom, detail: mots(detail, p), prix: '', rubrique: '', photo: '' })) },
+    offre: { titre: m.o[0], note: '', vedettes: '', items: m.o.slice(1).map(([nom, detail], k) => ({ nom, detail: mots(detail, p), prix: '', rubrique: '', photo: r.film ? '' : photoLigne(m.id, k) })) },
     apropos: { titre: LIEU[m.id] || LIEU[m.famille], texte: mots(m.p, p), photo: '', portrait: '', reperes: [] }, photos: r.film ? [] : photosMetier(m.id), avis: [], note: null, atouts: [], une: null, questions: [], exemple: false, credits: '', reseaux: { instagram: p.instagram || '', facebook: p.facebook || '', carte: p.lienCarte || '' },
     legal: { raison: '', siret: '', responsable: '' }, seo: { titre: '', description: '' },
   };
@@ -47,6 +47,7 @@ export function aConfirmer(c) {
   if (!c.rue) L.push({ id: 'adresse', champ: 'rue', texte: 'L’adresse exacte' });
   if (sansPrix) L.push({ id: 'prix', champ: 'offre', texte: sansPrix === c.offre.items.length ? 'Les prestations et leurs prix' : `Le prix de ${sansPrix} ligne${sansPrix > 1 ? 's' : ''}` });
   if (c.film && c.film !== 'perso') L.push({ id: 'film', champ: 'film', texte: 'Le film est une illustration : ses phrases doivent aussi être vraies chez lui' });
+  if (illustre(c)) L.push({ id: 'photos', champ: 'photos', texte: 'Les photos sont des illustrations : les siennes les remplacent dès qu’il en donne' });
   if (!c.legal.raison || !c.legal.siret) L.push({ id: 'legal', champ: 'legal', texte: 'Nom de l’entreprise et SIRET, pour les mentions légales', bloque: true });
   for (const q of m.q) L.push({ id: 'q' + L.length, texte: q, question: true });
   return L;

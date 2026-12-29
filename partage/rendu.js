@@ -1,7 +1,7 @@
 // Fabrique la page d'un commerce. Même code sur le serveur (mise en ligne) et dans l'éditeur (aperçu en direct).
 import { esc, telJoli, telLien, surCouleur, lisible, melange, contraste, mobile } from './outils.js';
 import { metier, ACTIONS } from './metiers.js';
-import { FILMS, ECRITURES, placesPerso, PHOTOS } from './modeles.js';
+import { FILMS, ECRITURES, placesPerso, PHOTOS, illustre as enIllustration } from './modeles.js';
 import { reference } from './largeurs.js';
 
 /** Un fond déjà coloré sert de couleur d'affiche ; un fond clair laisse la place à l'accent. */
@@ -80,9 +80,9 @@ export function rendPage(c, o = {}) {
 
   /* les incontournables : la liste reste à l'écran, l'image change avec la ligne */
   const V = I.filter(x => x.photo).slice(0, 6);
-  const vedettes = V.length >= 3 ? `<section class="vedettes${m.famille === 'bouche' ? ' rond' : ''}" data-bloc="vedettes" style="--n:${V.length}" aria-label="${esc(c.offre.vedettes || 'Les plus demandés')}">
+  const vedettes = V.length >= 3 ? `<section class="vedettes${m.famille === 'bouche' ? ' rond' : ''}" data-bloc="vedettes" style="--n:${V.length}" aria-label="${esc(c.offre.vedettes || 'En détail')}">
   <div class="scene">
-    <p class="titre"${ch('offre')}>${esc(c.offre.vedettes || 'Les plus demandés')}</p>
+    <p class="titre"${ch('offre')}>${esc(c.offre.vedettes || 'En détail')}</p>
     <ol>${V.map((x, k) => `<li${k ? '' : ' class="ici"'}${ch('offre.' + x.k)}><b>${esc(x.nom)}</b><small>${x.prix ? `<em>${esc(x.prix)}</em>` : ''}<span>${esc(x.detail)}</span></small></li>`).join('')}</ol>
     <div class="images">${V.map((x, k) => `<img${k ? '' : ' class="ici"'} src="${esc(im(x.photo))}" alt="${esc(x.nom)}" loading="lazy">`).join('')}</div>
   </div>
@@ -138,7 +138,7 @@ export function rendPage(c, o = {}) {
   <div><p>${[lieu.map(esc).join(', '), appel(), c.courriel && `<a href="mailto:${esc(c.courriel)}">${esc(c.courriel)}</a>`].filter(Boolean).join('<br>')}</p>
   <p>${[['Instagram', c.reseaux.instagram], ['Facebook', c.reseaux.facebook]].filter(x => x[1]).map(([t, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${t}</a>`).join('<br>')}</p>
   <details${ch('legal')}><summary>Mentions légales et données personnelles</summary>${mentions.map(x => `<p>${esc(x)}</p>`).join('')}</details></div>
-  ${F ? `<p class="petit">Images d’illustration. ${esc(F.credits)}</p>` : ''}${c.credits ? `<p class="petit">${F ? '' : 'Images d’illustration. '}${esc(c.credits)}</p>` : ''}${!F && PHOTOS[c.metier] && c.photos.some(x => x.src.startsWith('films/' + PHOTOS[c.metier].dossier + '/')) ? `<p class="petit">Images d’illustration. ${esc(PHOTOS[c.metier].credits)}</p>` : ''}
+  ${F ? `<p class="petit">Images d’illustration. ${esc(F.credits)}</p>` : ''}${c.credits ? `<p class="petit">${F ? '' : 'Images d’illustration. '}${esc(c.credits)}</p>` : ''}${!F && enIllustration(c) ? `<p class="petit">Images d’illustration. ${esc(PHOTOS[c.metier].credits)}</p>` : ''}
   ${o.mention ? `<p class="petit">Site réalisé avec <a href="${esc(o.mention)}" rel="noopener">Timinov</a></p>` : ''}
 </footer>`;
 

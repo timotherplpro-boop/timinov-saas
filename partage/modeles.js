@@ -62,12 +62,17 @@ export function propositions(idMetier) {
   return [0, 1, 2].map(k => ({ style: S3[k], ecriture: k ? E3[(k + m.id.length) % (E3.length - 1) + 1] : E3[0], palette: P3[k], film: r.film, variante: k }));
 }
 
-/** Photos d'illustration pour les métiers qui n'ont pas encore de film : elles ouvrent la page tant que le commerce n'a pas donné les siennes. */
+/** Photos d'illustration pour les métiers qui n'ont pas encore de film : elles ouvrent la page tant que le commerce n'a pas donné les siennes.
+ *  alts : les vues générales (fichiers f0, f1… ou ceux nommés par `vues`). lignes : n° de la prestation de base → fichier, pour la liste en images. */
 export const PHOTOS = {
-  coiffeur: { dossier: 'pcoiffeur', alts: ['Brushing au séchoir et à la brosse ronde', 'Shampoing au bac'], credits: 'Photographies : Adam Winger et Lindsay Cash, sur Unsplash.' },
-  boulangerie: { dossier: 'pboulangerie', alts: ['Pains de campagne aux graines sur une table farinée', 'Vitrine de pains et de viennoiseries', 'Corbeille de pains'], credits: 'Photographies : Wesual Click, Yeh Xintong et mohamed hassouna, sur Unsplash.' },
-  garage: { dossier: 'pgarage', alts: ['Une main tient une clé au-dessus d’un moteur', 'Deux mains serrent un écrou sur un châssis rouge'], credits: 'Photographies : Christian Buehner et Nina Mercado, sur Unsplash.' },
-  plombier: { dossier: 'pplombier', alts: ['Un plombier resserre le siphon sous un évier', 'Un robinet qui goutte, en noir et blanc'], credits: 'Photographies : Timur Shakerzianov et PAN XIAOZHEN, sur Unsplash.' },
+  coiffeur: { dossier: 'pcoiffeur', alts: ['Brushing au séchoir et à la brosse ronde', 'Shampoing au bac'], lignes: { 2: 2, 4: 3, 5: 4 }, credits: 'Photographies : Adam Winger, Lindsay Cash, Lera Kogan, Gulom Nazarov et Mads Eneqvist, sur Unsplash.' },
+  boulangerie: { dossier: 'pboulangerie', alts: ['Pains de campagne aux graines sur une table farinée', 'Vitrine de pains et de viennoiseries', 'Corbeille de pains'], lignes: { 0: 3, 2: 4, 3: 5 }, credits: 'Photographies : Wesual Click, Yeh Xintong, mohamed hassouna, Lee Milo, Conor Brown et Caramel, sur Unsplash.' },
+  garage: { dossier: 'pgarage', alts: ['Une main tient une clé au-dessus d’un moteur', 'Deux mains serrent un écrou sur un châssis rouge'], lignes: { 1: 2, 2: 3, 3: 4 }, credits: 'Photographies : Christian Buehner, Nina Mercado, Benjamin Brunner, Enis Yavuz et set.sj, sur Unsplash.' },
+  plombier: { dossier: 'pplombier', alts: ['Un plombier resserre le siphon sous un évier', 'Une douche à l’italienne en marbre, avec un pommeau de pluie noir'], vues: [0, 4], lignes: { 2: 2, 3: 3, 4: 1 }, credits: 'Photographies : Timur Shakerzianov, PAN XIAOZHEN, Clay Banks, Steven Ungermann et Zac Gudakov, sur Unsplash.' },
   fleuriste: { dossier: 'pfleuriste', alts: ['Seaux de roses, de pivoines et d’anémones devant la boutique'], credits: 'Photographies : Alisa Anton, sur Unsplash.' },
 };
-export const photosMetier = id => PHOTOS[id] ? PHOTOS[id].alts.map((alt, k) => ({ src: `films/${PHOTOS[id].dossier}/f${k}-l.webp`, alt })) : [];
+export const photosMetier = id => { const P = PHOTOS[id]; return P ? P.alts.map((alt, k) => ({ src: `films/${P.dossier}/f${P.vues ? P.vues[k] : k}-l.webp`, alt })) : []; };
+/** La photo d'illustration de la k-ième prestation de base, ou rien. */
+export const photoLigne = (id, k) => { const P = PHOTOS[id], n = P?.lignes?.[k]; return n === undefined ? '' : `films/${P.dossier}/f${n}-l.webp`; };
+/** Vrai si ce contenu montre au moins une photo d'illustration du métier. */
+export const illustre = c => { const P = PHOTOS[c.metier]; return !!P && [...c.photos.map(x => x.src), ...c.offre.items.map(x => x.photo), c.une?.photo, c.apropos.photo].some(x => x && x.startsWith(`films/${P.dossier}/`)); };

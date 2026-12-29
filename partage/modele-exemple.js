@@ -81,7 +81,7 @@ function generique(m, base) {
   const f = { ...FAMILLE[m.famille], ...AUTRES[m.id] }, L = LIGNES[m.id] || []; let rub = '';
   const items = base.offre.items.map((x, k) => { const [r = '', prix = ''] = (L[k] || '|').split('|'); rub = r === '=' ? rub : r; return { ...x, rubrique: rub, prix }; }), i0 = items[0], p1 = base.photos[2];
   return { atouts: f.atouts, une: i0 ? { etiquette: f.etiquette, titre: i0.nom, texte: `${i0.detail ? i0.detail.replace(/[.\s]+$/, '') + '. ' : ''}${f.suite}`.trim(), prix: i0.prix, photo: p1?.src || '', alt: p1?.alt || '' } : null,
-    offre: { items }, apropos: { texte: `${base.apropos.texte}\n\n${f.plus}`, reperes: f.reperes.map(([valeur, libelle]) => ({ valeur, libelle })) }, ...AVIS(f.avis, ...f.note), questions: f.questions.map(([q, r]) => ({ q, r })) };
+    offre: { items, vedettes: 'Les plus demandés' }, apropos: { texte: `${base.apropos.texte}\n\n${f.plus}`, reperes: f.reperes.map(([valeur, libelle]) => ({ valeur, libelle })) }, ...AVIS(f.avis, ...f.note), questions: f.questions.map(([q, r]) => ({ q, r })) };
 }
 
 export function modele(idMetier, k = 0) {
