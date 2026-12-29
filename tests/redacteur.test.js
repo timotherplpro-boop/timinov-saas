@@ -31,7 +31,7 @@ test('un site écrit par Claude : premier jet corrigé, vrai prix gardé, prix i
   faux.jets = [
     { accroche: 'Découvrez notre pain depuis 1987 !', phrase: 'Rue Portal, à Gaillac.', offre: { titre: 'Dans la vitrine', items }, apropos: { titre: 'La maison', texte: 'Le pain cuit au four à bois.' }, legendes: [], seo },
     { accroche: 'Du pain cuit au feu de bois.', phrase: 'Rue Portal, à Gaillac, de 7 h à 19 h. Le pain au levain sort le vendredi.', offre: { titre: 'Dans la vitrine', items }, apropos: { titre: 'La maison', texte: 'Le pain cuit au four à bois. Le vendredi, c’est le jour du pain au levain.', reperes: [{ valeur: '1987', libelle: 'ouverture de la boulangerie' }, { valeur: '19 h', libelle: 'fermeture' }] }, legendes: [], seo,
-      atouts: ['Four à bois', 'Pain au levain le vendredi'], une: { etiquette: 'Le vendredi', titre: 'Pain au levain', texte: 'Il sort du four à bois une fois par semaine.', prix: '4 €' }, questions: [{ q: 'Quel jour sort le pain au levain ?', r: 'Le vendredi.' }] },
+      atouts: ['Four à bois', 'Pain au levain le vendredi'], une: { etiquette: 'Le vendredi', titre: 'Pain au levain', texte: 'Il sort du four à bois une fois par semaine.', prix: '4 €' }, questions: [{ q: 'Quel jour sort le pain au levain ?', r: "Le vendredi, c'est le jour du levain." }] },
   ];
   Object.assign(process.env, { DATA_DIR: join(D, 'direct'), ANTHROPIC_API_KEY: 'cle-d-essai', ANTHROPIC_URL: claude });
   const { ecrisSite, sante } = await import('../serveur/generation.js'), avant = faux.appels.length;
@@ -40,7 +40,7 @@ test('un site écrit par Claude : premier jet corrigé, vrai prix gardé, prix i
   assert.equal(r.par, 'claude'); assert.equal(r.alerte, undefined); assert.equal(r.contenu.accroche, 'Du pain cuit au feu de bois.'); assert.equal(sante.redacteur, 'pret');
   const prix = Object.fromEntries(r.contenu.offre.items.map(i => [i.nom, i.prix])); assert.equal(prix.Baguette, '1,20 €'); assert.equal(prix['Pain au levain'], '', 'le 4 € n’est pas dans les notes');
   const c = r.contenu; assert.deepEqual(c.offre.items.map(i => i.rubrique), ['Pains', 'Pains', 'Pains', 'Douceurs', 'Douceurs']); assert.deepEqual(c.atouts, ['Four à bois', 'Pain au levain le vendredi']);
-  assert.equal(c.une.titre, 'Pain au levain'); assert.equal(c.une.prix, '', 'le prix de la une doit être dans les notes'); assert.equal(c.questions.length, 1);
+  assert.equal(c.une.titre, 'Pain au levain'); assert.equal(c.une.prix, '', 'le prix de la une doit être dans les notes'); assert.equal(c.questions.length, 1); assert.equal(c.questions[0].r, 'Le vendredi, c’est le jour du levain.', 'apostrophe droite du rédacteur remplacée');
   assert.deepEqual(c.apropos.reperes, [{ valeur: '1987', libelle: 'ouverture de la boulangerie' }], 'un repère vient des notes : 19 h, connu par la fiche seulement, ne passe pas');
 
   /* sans notes : le rédacteur peut ranger la liste en rubriques, mais rien de ce qui demande un fait ne passe */

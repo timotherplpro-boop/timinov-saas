@@ -17,7 +17,7 @@ const presta = c => `<label>Prestation<select name="Prestation">${c.offre.items.
 
 /**
  * @param c contenu nettoyé
- * @param o { base: préfixe des fichiers, film: dossier du film, n: images d'un film perso, url: adresse publique, envoi: adresse du formulaire, mode: 'ligne'|'apercu'|'edition', mention: afficher « réalisé avec Timinov », hebergeur }
+ * @param o { v: version des fichiers de style et de script (les navigateurs les gardent un jour sur le domaine d'un commerce), base: préfixe des fichiers, film: dossier du film, n: images d'un film perso, url: adresse publique, envoi: adresse du formulaire, mode: 'ligne'|'apercu'|'edition', mention: afficher « réalisé avec Timinov », hebergeur }
  */
 /** Le quartier du commerce : une mosaïque de tuiles centrée sur lui, sans bibliothèque de carte. */
 function planLieu(lat, lng, tuiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png') {
@@ -158,7 +158,7 @@ ${mode === 'ligne' ? (o.url ? `<link rel="canonical" href="${esc(o.url)}">` : ''
 <meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">${o.url && c.film ? `<meta property="og:image" content="${esc(new URL(dossier + 'a-l.webp', o.url).href)}">` : ''}
 <meta name="theme-color" content="${fond}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${accent}"/><text x="32" y="46" font-family="Georgia,serif" font-size="42" font-weight="700" text-anchor="middle" fill="${surAccent}">${esc([...c.nom.trim()][0]?.toUpperCase() || 'T')}</text></svg>`)}">
 ${ecr.fichiers.map(f => `<link rel="preload" href="${b}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}
-<link rel="stylesheet" href="${b}site/site.css">
+<link rel="stylesheet" href="${b}site/site.css${o.v ? `?v=${o.v}` : ''}">
 <style id="teintes">:root{--fond:${fond};--encre:${encreOk};--accent:${accent};--sur:${surAccent};--lien:${lien};--champ:${champ};--saisie:${saisie};--btn:${btn};--sur-btn:${surBtn};--titre:"${ecr.titre}";--texte:"${ecr.texte}";--w2:${reference(c.nom, c.ecriture, 2).toFixed(2)};--w3:${reference(c.nom, c.ecriture, 3).toFixed(2)};--wa:${reference(c.accroche || c.nom, c.ecriture, 9).toFixed(2)};--lo:${lignes};--wo:${reference(c.nom, c.ecriture, lignes).toFixed(2)};--wt:${reference(tel || c.accroche, c.ecriture, tel ? 1 : 2).toFixed(2)};--sol:${teinte ? fond : accent};--sur-sol:${teinte ? encreOk : surAccent};--act:${teinte ? accent : surAccent};--sur-act:${teinte ? surAccent : accent}}</style>
 <script type="application/ld+json">${JSON.stringify(donnees).replace(/</g, '\\u003c')}</script>
 </head>
@@ -174,7 +174,7 @@ ${mode === 'apercu' ? `<p class="bandeau">Maquette pour ${esc(c.nom)}, pas encor
 ${corps}
 </main>
 ${pied}
-<script src="${b}site/film.js" defer></script><script src="${b}site/page.js" defer></script>
+<script src="${b}site/film.js${o.v ? `?v=${o.v}` : ''}" defer></script><script src="${b}site/page.js${o.v ? `?v=${o.v}` : ''}" defer></script>
 </body>
 </html>`;
 }
