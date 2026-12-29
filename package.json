@@ -5,5 +5,5 @@
   "type": "module",
   "description": "Trouver les commerces sans site, leur fabriquer un site-film, le vendre.",
   "engines": { "node": ">=22.13" },
-  "scripts": { "start": "node --disable-warning=ExperimentalWarning serveur/index.js", "dev": "node --disable-warning=ExperimentalWarning --watch serveur/index.js", "test": "node --disable-warning=ExperimentalWarning --test tests/parcours.test.js", "demo": "node outils/demo.mjs" }
+  "scripts": { "start": "node --disable-warning=ExperimentalWarning serveur/index.js", "dev": "node --disable-warning=ExperimentalWarning --watch serveur/index.js", "test": "node --disable-warning=ExperimentalWarning --test tests/parcours.test.js tests/redacteur.test.js", "demo": "node outils/demo.mjs" }
 }

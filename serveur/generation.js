@@ -5,6 +5,8 @@ import { metier } from '../partage/metiers.js';
 import { FILMS } from '../partage/modeles.js';
 import { Erreur } from './http.js';
 export const redacteur = () => !!C.claude.cle;
+/** Ce que Claude a répondu la dernière fois : absent (pas de clé), inconnu (pas encore essayé), pret, refuse (clé refusée ou expirée), en_panne. */
+export const sante = { redacteur: C.claude.cle ? 'inconnu' : 'absent' };
 
 const REGLES_TEXTE = `Tu écris le site d'un petit commerce français. Un passant doit comprendre en dix secondes ce qu'on y fait, quand, et comment venir ou appeler.
 
@@ -63,11 +65,17 @@ export function defauts(x, connu) {
 }
 
 async function claude(systeme, demande, schema, max = 2500) {
-  let r; try { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': C.claude.cle, 'anthropic-version': C.claude.version }, body: JSON.stringify({ model: C.claude.modele, max_tokens: max, system: systeme, messages: [{ role: 'user', content: demande }], output_config: { format: { type: 'json_schema', schema } } }), signal: AbortSignal.timeout(60e3) }); } catch (e) { throw new Error('réseau : ' + e.message); }
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`${r.status} ${j.error?.message || ''}`); if (j.stop_reason === 'refusal' || j.stop_reason === 'max_tokens') throw new Error('réponse incomplète : ' + j.stop_reason);
+  let r; try { r = await fetch(C.claude.api, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': C.claude.cle, 'anthropic-version': C.claude.version }, body: JSON.stringify({ model: C.claude.modele, max_tokens: max, system: systeme, messages: [{ role: 'user', content: demande }], output_config: { format: { type: 'json_schema', schema } } }), signal: AbortSignal.timeout(60e3) }); } catch (e) { sante.redacteur = 'en_panne'; throw new Error('réseau : ' + e.message); }
+  const j = await r.json().catch(() => ({})); sante.redacteur = r.ok ? 'pret' : r.status === 401 || r.status === 403 ? 'refuse' : 'en_panne'; if (!r.ok) throw new Error(`${r.status} ${j.error?.message || ''}`); if (j.stop_reason === 'refusal' || j.stop_reason === 'max_tokens') throw new Error('réponse incomplète : ' + j.stop_reason);
   return JSON.parse((j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
 }
 const S = (p, r = Object.keys(p)) => ({ type: 'object', properties: p, required: r, additionalProperties: false }), t = { type: 'string' };
+/** Un appel minuscule au démarrage : on sait tout de suite si la clé répond, sans attendre le premier site d'un client. */
+export async function essaieRedacteur() {
+  if (!redacteur()) return sante.redacteur;
+  try { await claude('Tu réponds en JSON.', 'Renvoie {"ok": true}.', S({ ok: { type: 'boolean' } }), 50); console.log(`Rédacteur : la clé répond (${C.claude.modele}).`); } catch (e) { console.error('Rédacteur : la clé ne répond pas :', e.message); }
+  return sante.redacteur;
+}
 const SCHEMA = S({ accroche: t, phrase: t, offre: S({ titre: t, items: { type: 'array', items: S({ nom: t, detail: t, prix: t }) } }), apropos: S({ titre: t, texte: t }), legendes: { type: 'array', items: S({ titre: t, texte: t }) }, seo: S({ titre: t, description: t }) });
 
 export async function ecrisSite(fiche, choix = {}, notes = '') {

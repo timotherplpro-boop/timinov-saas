@@ -48,7 +48,7 @@ Il n'y a aucun produit à créer dans Stripe : les prix sont lus dans `partage/o
 
 ### Rédacteur et e-mails
 
-- Claude : https://platform.claude.com/settings/keys, dans `ANTHROPIC_API_KEY`. Un site écrit = un appel, deux quand le premier jet ne respecte pas les règles (longueurs, mots bannis, chiffre absent des notes). Le modèle se choisit avec `CLAUDE_MODEL`.
+- Claude : https://platform.claude.com/settings/keys, dans `ANTHROPIC_API_KEY`. Un site écrit = un appel, deux quand le premier jet ne respecte pas les règles (longueurs, mots bannis, chiffre absent des notes). Le modèle se choisit avec `CLAUDE_MODEL`. Au démarrage, le serveur fait un appel minuscule pour savoir si la clé répond : `/sante` dit alors `"redacteur": "pret"`, `"refuse"` (clé refusée ou expirée), `"en_panne"` ou `"absent"` (pas de clé), et l'écran Gestion le répète. Une clé créée dans la console expire par défaut au bout de 30 jours : choisis la durée à la création.
 - Resend : domaine vérifié sur https://resend.com/domains, clé sur https://resend.com/api-keys. Il ne sert qu'aux e-mails de service, jamais au démarchage.
 
 ## Où changer quoi

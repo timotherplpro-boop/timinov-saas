@@ -6,7 +6,7 @@ import { C } from './config.js';
 import { Erreur, ip, json, limite, memeOrigine, route } from './http.js';
 import { moi, admin, depense, publicCompte, compteDe, chiffre } from './auth.js';
 import { communes, cherche, quoiValide, depuisLien, cleNom } from './radar.js';
-import { redacteur } from './generation.js';
+import { redacteur, sante } from './generation.js';
 import { courriel } from './courriel.js';
 import { METIERS, FAMILLES, metier } from '../partage/metiers.js';
 import { COUTS, GARANTIE, REGLES } from '../partage/offres.js';
@@ -14,7 +14,7 @@ import { courrielOk, telJoli } from '../partage/outils.js';
 
 const JOUR = 864e5;
 export const ETAPES = ['a_contacter', 'contacte', 'rdv', 'maquette', 'vendu', 'perdu'];
-const etatServices = () => ({ redacteur: redacteur(), paiement: !!C.stripe.cle, courriel: !!C.resend.cle, tuiles: C.tuiles });
+const etatServices = () => ({ redacteur: redacteur(), redacteurEtat: sante.redacteur, paiement: !!C.stripe.cle, courriel: !!C.resend.cle, tuiles: C.tuiles });
 route('GET', '/api/moi', c => { const m = compteDe(c.req); return { compte: m ? publicCompte(m) : null, services: etatServices() }; });
 route('PUT', '/api/moi', memeOrigine, moi, async c => {
   const b = await json(c.req), s = b.signature || {}, T = (v, n) => String(v ?? '').trim().slice(0, n); if (b.nom !== undefined) fait('UPDATE comptes SET nom=? WHERE id=?', T(b.nom, 60), c.moi.id);

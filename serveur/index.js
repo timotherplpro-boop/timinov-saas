@@ -6,9 +6,10 @@ import { Erreur, entetes, enveloppe, envoie, fichier, route, traite } from './ht
 import './auth.js'; import './api.js'; import './paiement.js';
 import { demande, page, compteVisite, adresseDe, temoin } from './sites.js';
 import { pageErreur, plans } from './public.js';
+import { sante, essaieRedacteur } from './generation.js';
 
 const PUBLIC = join(RACINE, 'public'), PARTAGE = join(RACINE, 'partage'), hote = new URL(C.url).hostname;
-route('GET', '/sante', () => ({ ok: true }));
+route('GET', '/sante', () => ({ ok: true, redacteur: sante.redacteur }));
 /** Un commerce répond sur nom.sites.exemple.fr ou sur son propre domaine. */
 function siteDeLHote(h) {
   if (h === hote) return null; const z = C.sites.domaine; if (z && h.endsWith('.' + z)) return un("SELECT * FROM sites WHERE adresse=? AND etat='en_ligne'", h.slice(0, -z.length - 1)) || 'absent';
@@ -35,4 +36,4 @@ export const serveur = createServer(async (req, res) => {
 });
 serveur.requestTimeout = 15 * 60e3; serveur.headersTimeout = 30e3;
 setInterval(() => { const t = Date.now(); fait('DELETE FROM sessions WHERE fin<?', t); fait('DELETE FROM reinit WHERE fin<?', t); fait('DELETE FROM courriels WHERE quand<?', t - 90 * 864e5); fait('DELETE FROM messages WHERE quand<?', t - 365 * 864e5); }, 6 * 36e5).unref();
-if (process.argv[1] === import.meta.filename) { serveur.listen(C.port, () => console.log(`Timinov sur ${C.url} (port ${C.port})\nRédacteur ${C.claude.cle ? 'branché' : 'textes du métier'} · paiement ${C.stripe.cle ? 'branché' : 'fermé'} · e-mails ${C.resend.cle ? 'branchés' : 'dans le journal'}`)); for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { serveur.close(() => process.exit(0)); setTimeout(() => process.exit(0), 4000).unref(); }); }
+if (process.argv[1] === import.meta.filename) { serveur.listen(C.port, () => { console.log(`Timinov sur ${C.url} (port ${C.port})\nRédacteur ${C.claude.cle ? 'branché' : 'textes du métier'} · paiement ${C.stripe.cle ? 'branché' : 'fermé'} · e-mails ${C.resend.cle ? 'branchés' : 'dans le journal'}`); essaieRedacteur(); }); for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { serveur.close(() => process.exit(0)); setTimeout(() => process.exit(0), 4000).unref(); }); }
