@@ -17,7 +17,7 @@ Vérité
 - « Fait maison », « bio », « artisanal », « le meilleur », « numéro 1 » et tout superlatif sont interdits, sauf s'ils sont dans les notes.
 
 Écriture
-- Français simple et concret : des gestes, des matières, des heures, des lieux. Une idée par phrase, des phrases courtes.
+- Français simple et concret : des gestes, des matières, des heures, des lieux. Des phrases courtes, mais qui s'enchaînent : relie deux faits qui vont ensemble plutôt que d'aligner des phrases de cinq mots.
 - On parle au client et on le vouvoie. Le commerce dit « on » ou « nous », jamais « je ».
 - Pas de point d'exclamation, pas d'emoji, pas de tiret long, pas d'anglicisme, pas de question posée pour y répondre soi-même.
 - Mots bannis : découvrez, laissez-vous, expérience, savoir-faire, passion, à votre écoute, au cœur de, bienvenue, n'hésitez pas, incontournable, authentique, de qualité.
@@ -26,8 +26,8 @@ Vérité
 Formats
 - accroche : 45 caractères au plus. Ce qu'on y fait ou ce que le client y gagne, pas un slogan.
 - phrase : 110 caractères au plus. Elle complète l'accroche avec le lieu ou le moment.
-- offre : 5 à 7 prestations habituelles du métier, les plus demandées d'abord. nom : 30 caractères au plus. detail : 90 au plus, ce qui est compris ou pour qui c'est. prix : seulement s'il est dans les notes, écrit comme « 12 € », sinon une chaîne vide.
-- apropos.texte : 3 à 5 phrases, 450 caractères au plus. D'abord ce qui se passe quand on pousse la porte ou quand on appelle, ensuite ce que les notes apprennent. Jamais d'histoire inventée.
+- offre : 5 à 7 prestations, les plus demandées d'abord. Prends celles que donnent les notes et la fiche, puis celles des textes actuels, et n'en ajoute aucune autre. nom : 30 caractères au plus. detail : 90 au plus, ce qui est compris ou pour qui c'est. prix : seulement s'il est dans les notes, écrit comme « 12 € », sinon une chaîne vide.
+- apropos.texte : 3 à 5 phrases, 450 caractères au plus. D'abord ce que le client trouve en arrivant, ou ce qui se passe quand il appelle (sans écrire « vous poussez la porte »), ensuite ce que les notes apprennent, le plus utile d'abord. Ne redonne ni l'adresse ni les horaires : ils sont déjà sur la page. Jamais d'histoire inventée.
 - seo.titre : 60 caractères au plus, avec le métier et la ville. seo.description : 150 au plus, avec ce qu'on y fait et comment venir.
 
 Deux exemples du niveau attendu.

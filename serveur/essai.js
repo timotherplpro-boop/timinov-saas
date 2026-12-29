@@ -3,8 +3,9 @@
 import { ecrisSite } from './generation.js';
 
 export const EXEMPLES = [
-  { fiche: { nom: 'Au Pain levé', metier: 'boulangerie', ville: 'Gaillac', rue: '6 rue Portal', cp: '81600', horaires: 'Tu-Sa 07:00-19:00; Su 07:00-12:30' }, notes: 'Four à bois. Pain au levain le vendredi. Baguette 1,20 €. Tarte aux pralines le dimanche. Ouvert par Claire et Rémi en 2019.' },
-  { fiche: { nom: 'Plomberie Vidal', metier: 'plombier', ville: 'Lavaur', rue: '', cp: '81500', tel: '05 36 49 00 21' }, notes: '' },
+  { fiche: { nom: 'Garage du Pont', metier: 'garage', ville: 'Graulhet', rue: '41 avenue de l’Europe', cp: '81300', tel: '05 36 49 00 21', horaires: 'Mo-Fr 08:00-12:00,14:00-18:30' }, notes: 'Toutes marques. Vidange 79 €. Contrôle avant le contrôle technique. Véhicule de prêt sur réservation. Ouvert en 2008 par deux frères.' },
+  { fiche: { nom: 'Cabinet Roques', metier: 'kine', ville: 'Lavaur', rue: '8 allée des Tilleuls', cp: '81500' }, notes: '' },
+  { fiche: { nom: 'Les Fleurs d’Anaïs', metier: 'fleuriste', ville: 'Lisle-sur-Tarn', rue: '2 place Paul Saissac', cp: '81310', horaires: 'Tu-Sa 09:00-12:30,15:00-19:00; Su 09:00-12:30' }, notes: 'Fleurs de saison, une partie cueillie chez un producteur de Montans. Bouquets à partir de 15 €. Livraison à Lisle et Rabastens. Deuil et mariages sur commande.' },
   { fiche: { nom: 'L’Atelier de Lise', metier: 'coiffeur', ville: 'Rabastens', rue: '12 place Saint-Michel', cp: '81800', horaires: 'Tu-Fr 09:00-18:30; Sa 09:00-16:00' }, notes: 'Coloration végétale. Coupe femme 32 €, coupe homme 19 €. Sans rendez-vous le mardi matin. Seule au salon, deux fauteuils.' },
   { fiche: { nom: 'Le Comptoir des Halles', metier: 'restaurant', ville: 'Albi', rue: '3 rue Émile Grand', cp: '81000', horaires: 'Tu-Sa 12:00-14:00,19:30-21:30' }, notes: 'Cuisine du marché, carte courte qui change chaque semaine. Formule du midi 19 €. Cassoulet le jeudi. Terrasse sous les platanes. 28 couverts. Vins de Gaillac au verre.' },
 ];
