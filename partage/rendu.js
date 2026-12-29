@@ -19,6 +19,12 @@ const presta = c => `<label>Prestation<select name="Prestation">${c.offre.items.
  * @param c contenu nettoyé
  * @param o { base: préfixe des fichiers, film: dossier du film, n: images d'un film perso, url: adresse publique, envoi: adresse du formulaire, mode: 'ligne'|'apercu'|'edition', mention: afficher « réalisé avec Timinov », hebergeur }
  */
+/** Le quartier du commerce : une mosaïque de tuiles centrée sur lui, sans bibliothèque de carte. */
+function planLieu(lat, lng, tuiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png') {
+  const z = 16, n = 2 ** z, x = (lng + 180) / 360 * n, y = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n, X = Math.floor(x), Y = Math.floor(y); let t = '';
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -3; dx <= 2; dx++) t += `<img src="${tuiles.replace('{z}', z).replace('{x}', X + dx).replace('{y}', Y + dy)}" alt="" loading="lazy" width="256" height="256" style="left:${Math.round((X + dx - x) * 256)}px;top:${Math.round((Y + dy - y) * 256)}px">`;
+  return `<div class="plan-lieu" role="img" aria-label="Plan du quartier"><div>${t}</div><i></i><small>© les contributeurs d’<a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a></small></div>`;
+}
 export function rendPage(c, o = {}) {
   const m = metier(c.metier), b = o.base || '', mode = o.mode || 'ligne', edite = mode === 'edition', ch = k => edite ? ` data-champ="${k}"` : '', ecr = ECRITURES[c.ecriture] || ECRITURES.ronde;
   const { fond, encre, accent } = c.couleurs, encreOk = contraste(encre, fond) >= 4.5 ? encre : lisible(encre, fond, 7), lien = lisible(accent, fond, 4.5), champ = melange(fond, encreOk, .07);
@@ -93,6 +99,7 @@ export function rendPage(c, o = {}) {
   const venir = lieu.length || c.horaires.length ? `<section class="venir" id="venir" data-bloc="venir">
   <div${ch('rue')}><h2>Venir</h2><address>${lieu.map(esc).join('<br>')}</address>${itin ? `<p><a href="${esc(itin)}" rel="noopener" target="_blank">Ouvrir le plan</a></p>` : ''}</div>
   ${c.horaires.length ? `<table${ch('horaires')}><caption>Horaires</caption><tbody>${c.horaires.map(h => `<tr><th scope="row">${esc(h.jours)}</th><td>${esc(h.heures)}</td></tr>`).join('')}</tbody></table>` : ''}
+  ${Number.isFinite(c.lat) && Number.isFinite(c.lng) ? planLieu(c.lat, c.lng, o.tuiles) : ''}
 </section>` : '';
 
   const L = c.legal, mentions = [L.raison && `Éditeur : ${L.raison}${L.siret ? ', SIRET ' + L.siret : ''}.`, L.responsable && `Responsable de la publication : ${L.responsable}.`, `Hébergeur : ${o.hebergeur || 'à compléter'}.`, 'Les données du formulaire sont transmises au commerce et servent à répondre à la demande. Vous pouvez demander à les voir, les corriger ou les effacer.'].filter(Boolean);
