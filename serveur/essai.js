@@ -21,7 +21,8 @@ export async function essais(tour = process.env.ESSAI_REDACTEUR || '1') {
     const c = r.contenu, dit = (quoi, x) => console.log('ESSAI_REDACTEUR', JSON.stringify({ metier: fiche.metier, quoi, ...x }));
     dit('bilan', { par: r.par, alerte: r.alerte || '', secondes: Math.round((Date.now() - t) / 100) / 10, jets: trace });
     dit('textes', { accroche: c.accroche, phrase: c.phrase, apropos: c.apropos, seo: c.seo });
-    dit('offre', { titre: c.offre.titre, items: c.offre.items.map(i => [i.nom, i.detail, i.prix].filter(Boolean).join(' | ')) });
+    dit('offre', { titre: c.offre.titre, items: c.offre.items.map(i => [i.rubrique && `[${i.rubrique}]`, i.nom, i.detail, i.prix].filter(Boolean).join(' | ')) });
+    dit('rubriques', { atouts: c.atouts, une: c.une, reperes: c.apropos.reperes.map(r => `${r.valeur} ${r.libelle}`), questions: c.questions.map(q => `${q.q} → ${q.r}`) });
   }
   console.log('ESSAI_REDACTEUR', JSON.stringify({ quoi: 'fin' }));
 }

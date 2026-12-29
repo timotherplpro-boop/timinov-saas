@@ -33,6 +33,25 @@ function horaires() {
   $('.jour', h.parentNode).textContent = 'Aujourd’hui'; h.replaceChildren(L[x].heures); $$('.venir tbody tr')[x]?.classList.add('ici');
 }
 
+/* « Ouvert · jusqu'à 19 h » : lu dans les horaires de la page, à l'heure de Paris */
+function etat() {
+  const E = $$('[data-statut]'), h = $('[data-horaires]'); if (!E.length || !h) return; let L; try { L = JSON.parse(h.dataset.horaires); } catch { return; }
+  const P = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Paris' })), j = (P.getDay() + 6) % 7, m = P.getHours() * 60 + P.getMinutes();
+  const plages = d => { const l = L.find(x => contient(x.jours, d)); if (!l || /ferm/i.test(l.heures)) return []; const t = [...l.heures.matchAll(/(\d{1,2})\s*h\s*(\d{2})?/g)].map(x => +x[1] * 60 + +(x[2] || 0)), R = []; for (let i = 0; i + 1 < t.length; i += 2) R.push([t[i], t[i + 1] <= t[i] ? t[i + 1] + 1440 : t[i + 1]]); return R; };
+  const hm = t => { t %= 1440; return `${Math.floor(t / 60)} h${t % 60 ? ' ' + String(t % 60).padStart(2, '0') : ''}`; }, A = plages(j), ici = A.find(([a, z]) => m >= a && m < z); let txt = '';
+  if (ici) txt = `Ouvert · jusqu’à ${hm(ici[1])}`; else { const ap = A.find(([a]) => a > m); if (ap) txt = `Fermé · ouvre à ${hm(ap[0])}`; else for (let k = 1; k <= 7 && !txt; k++) { const B = plages((j + k) % 7); if (B.length) txt = `Fermé · ouvre ${k === 1 ? 'demain' : NJ[(j + k) % 7]} à ${hm(B[0][0])}`; } }
+  E.forEach(e => { e.hidden = !txt; e.textContent = txt; e.classList.toggle('ouvert', !!ici); });
+}
+
+/* les incontournables : la liste reste à l'écran, la ligne et l'image suivent le défilement */
+function vedettes() {
+  const s = $('.vedettes'); if (!s) return; const L = $$('ol li', s), I = $$('.images img', s), n = L.length; let k0 = -1;
+  const va = k => { if (k === k0) return; k0 = k; L.forEach((l, i) => l.classList.toggle('ici', i === k)); I.forEach((l, i) => l.classList.toggle('ici', i === k)); };
+  const suit = () => { const r = s.getBoundingClientRect(); va(Math.min(n - 1, Math.floor(borne(-r.top / Math.max(1, r.height - innerHeight)) * n))); };
+  addEventListener('scroll', suit, { passive: true }); addEventListener('resize', suit); suit();
+  if (mode !== 'edition') L.forEach((l, i) => l.addEventListener('click', () => { const r = s.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (i + .5) / n, behavior: 'smooth' }); }));
+}
+
 function formulaire() {
   const f = $('.demande form'); if (!f) return; const bilan = $('.bilan', f), bt = $('button', f), dit = (t, ok) => { bilan.textContent = t; if (ok) f.reset(); };
   const j = $('input[type=date]', f); if (j) { const d = new Date(); $$('input[type=date]', f).forEach(i => { i.min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }); }
@@ -48,7 +67,7 @@ function formulaire() {
 function entrees() {
   if (mode === 'edition' || matchMedia('(prefers-reduced-motion:reduce)').matches || !('IntersectionObserver' in window)) return;
   const o = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { e.target.classList.add('la'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  for (const s of $$('main>section:not(.film):not(.ouverture)')) { if (s.getBoundingClientRect().top < innerHeight) continue; $$(':scope>h2,:scope>div>*,li,blockquote,form>*,tr,:scope>p', s).slice(0, 14).forEach((e, k) => { e.classList.add('entre'); e.style.setProperty('--d', Math.min(k, 7) * 65 + 'ms'); o.observe(e); }); }
+  for (const s of $$('main>section:not(.film):not(.ouverture):not(.vedettes)')) { if (s.getBoundingClientRect().top < innerHeight) continue; $$(':scope>h2,:scope>div>*,li,blockquote,form>*,tr,:scope>p', s).slice(0, 14).forEach((e, k) => { e.classList.add('entre'); e.style.setProperty('--d', Math.min(k, 7) * 65 + 'ms'); o.observe(e); }); }
 }
 
 /* éditeur : la page se met à jour sans se recharger, un clic sur un bloc ouvre son réglage */
@@ -59,9 +78,9 @@ if (mode === 'edition') {
     if ($('.film')?.dataset.film !== n.querySelector('.film')?.dataset.film || !!$('.ouverture:not(.legende)') !== !!n.querySelector('.ouverture:not(.legende)') || $$('[data-bloc]').map(x => x.dataset.bloc).join() !== [...n.querySelectorAll('[data-bloc]')].map(x => x.dataset.bloc).join()) { parent.postMessage({ timinov: 'recharge' }, '*'); return; }
     const garde = ['js', 'sans-film'].filter(x => racine.classList.contains(x)); racine.className = [n.documentElement.className, ...garde].join(' '); $('#teintes').textContent = n.querySelector('#teintes').textContent;
     n.querySelectorAll('[data-bloc]').forEach((x, k) => { const a = $$('[data-bloc]')[k]; if (x.dataset.bloc === 'film') { const A = $$('.legende', a), N = [...x.querySelectorAll('.legende')]; N.forEach((y, i) => { if (A[i]) for (const s of ['h1,h2', 'div']) { const p = $(':scope>' + s.split(',').join(',:scope>'), A[i]), q = y.querySelector(':scope>' + s.split(',').join(',:scope>')); if (p && q && p.innerHTML !== q.innerHTML) p.innerHTML = q.innerHTML; } }); return; } if (a.outerHTML !== x.outerHTML) a.replaceWith(document.importNode(x, true)); });
-    horaires(); dispatchEvent(new Event('scroll')); dispatchEvent(new Event('resize'));
+    horaires(); etat(); dispatchEvent(new Event('scroll')); dispatchEvent(new Event('resize'));
   });
   parent.postMessage({ timinov: 'prete' }, '*');
 }
-entete(); horaires(); formulaire(); entrees(); film();
+entete(); horaires(); etat(); vedettes(); formulaire(); entrees(); film();
 })();

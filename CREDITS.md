@@ -16,6 +16,7 @@
 - **Sur fond de couleur** (photo) : Scène 3D réalisée par Timinov.
 
 - **Photos d’illustration des métiers sans film** : coiffeur (Adam Winger, Lindsay Cash), boulangerie (Wesual Click, Yeh Xintong, mohamed hassouna), garage (Christian Buehner, Nina Mercado), plombier (Timur Shakerzianov, PAN XIAOZHEN), fleuriste (Alisa Anton), sur Unsplash.
+- **Photos de l’exemple de restaurant** (modèle « La Table d’Aline ») : Urban Gyllström, Sebastian Coman Photography, Molly Keesling, Neon Wang, Daniel Horvath, Tommaso Ubezio, Lefteris kallergis et Diliara Garifullina, sur Unsplash.
 
 Ces crédits s’affichent aussi en bas de chaque site qui utilise le film.
 

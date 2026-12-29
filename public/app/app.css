@@ -100,3 +100,4 @@ body{-webkit-font-smoothing:antialiased}h1,h2,h3{font-weight:600;letter-spacing:
 .leaflet-tile-pane{filter:grayscale(1) sepia(.32) hue-rotate(186deg) saturate(2.1) brightness(1.05) contrast(.94)}
 .pt{width:20px;height:20px;margin:-2px;border:3px solid #fff;box-shadow:0 6px 14px #0a1a4a59,0 0 0 1px #0a1a4a1f}.pt.la{transform:scale(1.35);box-shadow:0 0 0 7px #0050ff38,0 8px 18px #0a1a4a66}
 .leaflet-control-zoom{border:0!important;border-radius:12px!important;overflow:hidden;box-shadow:0 10px 24px #0a1a4a33!important}.leaflet-control-zoom a{width:38px!important;height:38px!important;line-height:38px!important;border:0!important}
+.rangs select,.champ>select{width:100%;min-width:0;min-height:46px;padding:9px 12px;border:0;border-radius:10px;background:var(--fond2);font-size:16px}.rangs .plus{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3px}.bloc>.nom{font-weight:600;margin-top:8px}

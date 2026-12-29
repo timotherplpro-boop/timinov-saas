@@ -60,27 +60,57 @@ export function rendPage(c, o = {}) {
 </section>` : '';
 
   const pratique = `<section class="pratique" data-bloc="pratique" aria-label="Informations pratiques">
+  ${c.horaires.length ? '<p class="statut" data-statut hidden></p>' : ''}
   ${lieu.length ? `<p${ch('rue')}><b>Où</b>${lieu.map(esc).join('<br>')}</p>` : ''}
   ${c.horaires.length ? `<p${ch('horaires')}><b class="jour">Horaires</b><span class="heures" data-horaires='${esc(JSON.stringify(c.horaires))}'>${esc(c.horaires[0].jours)}<br>${esc(c.horaires[0].heures)}</span></p>` : ''}
   ${tel ? `<p><b>Téléphone</b>${appel()}</p>` : c.courriel ? `<p${ch('courriel')}><b>Écrire</b><a href="mailto:${esc(c.courriel)}">${esc(c.courriel)}</a></p>` : ''}
 </section>`;
 
-  const prix = c.offre.items.some(x => x.prix);
-  const offre = `<section class="offre${prix ? ' avec-prix' : ''}" id="offre" data-bloc="offre">
+  const prix = c.offre.items.some(x => x.prix), I = c.offre.items.map((x, k) => ({ ...x, k })), rubs = [...new Set(I.map(x => x.rubrique).filter(Boolean))];
+  const ligne = x => `<li${ch('offre.' + x.k)}><b>${esc(x.nom)}</b><span>${esc(x.detail)}</span>${prix ? `<em>${esc(x.prix)}</em>` : ''}</li>`;
+  const offre = rubs.length >= 2 ? `<section class="offre complete${prix ? ' avec-prix' : ''}" id="offre" data-bloc="offre">
   <h2${ch('offre')}>${esc(c.offre.titre)}</h2>
-  <ul>${c.offre.items.map((x, k) => `<li${ch('offre.' + k)}><b>${esc(x.nom)}</b><span>${esc(x.detail)}</span>${prix ? `<em>${esc(x.prix)}</em>` : ''}</li>`).join('')}</ul>
+  <div class="rubriques">${[...rubs, ''].map(r => { const L = I.filter(x => x.rubrique === r); return L.length ? `<div>${r ? `<h3>${esc(r)}</h3>` : rubs.length ? '<h3>Et aussi</h3>' : ''}<ul>${L.map(ligne).join('')}</ul></div>` : ''; }).join('')}</div>
+  ${c.offre.note ? `<p class="note"${ch('offre')}>${esc(c.offre.note)}</p>` : ''}
+</section>` : `<section class="offre${prix ? ' avec-prix' : ''}" id="offre" data-bloc="offre">
+  <h2${ch('offre')}>${esc(c.offre.titre)}</h2>
+  <ul>${I.map(ligne).join('')}</ul>
   ${c.offre.note ? `<p class="note"${ch('offre')}>${esc(c.offre.note)}</p>` : ''}
 </section>`;
 
-  const illustre = c.photos[c.film ? 0 : 1];
-  const apropos = c.apropos.texte ? `<section class="maison${illustre || c.film ? '' : ' sans-image'}" id="maison" data-bloc="maison">
-  ${illustre ? `<img src="${esc(im(illustre.src))}" alt="${esc(illustre.alt)}" loading="lazy">` : c.film ? vue(Math.min(2, (F ? F.l.length : 3))) : ''}
-  <div${ch('apropos')}><h2>${esc(c.apropos.titre)}</h2>${para(c.apropos.texte)}</div>
+  /* les incontournables : la liste reste à l'écran, l'image change avec la ligne */
+  const V = I.filter(x => x.photo).slice(0, 6);
+  const vedettes = V.length >= 3 ? `<section class="vedettes${m.famille === 'bouche' ? ' rond' : ''}" data-bloc="vedettes" style="--n:${V.length}" aria-label="${esc(c.offre.vedettes || 'Les plus demandés')}">
+  <div class="scene">
+    <p class="titre"${ch('offre')}>${esc(c.offre.vedettes || 'Les plus demandés')}</p>
+    <ol>${V.map((x, k) => `<li${k ? '' : ' class="ici"'}${ch('offre.' + x.k)}><b>${esc(x.nom)}</b><small>${x.prix ? `<em>${esc(x.prix)}</em>` : ''}<span>${esc(x.detail)}</span></small></li>`).join('')}</ol>
+    <div class="images">${V.map((x, k) => `<img${k ? '' : ' class="ici"'} src="${esc(im(x.photo))}" alt="${esc(x.nom)}" loading="lazy">`).join('')}</div>
+  </div>
+</section>` : '';
+
+  /* à la une : le plat du jour, la nouveauté, l'offre du moment */
+  const U = c.une?.titre ? c.une : null, une = U ? `<section class="une${U.photo ? '' : ' sans-image'}" data-bloc="une"${ch('une')}>
+  ${U.photo ? `<img src="${esc(im(U.photo))}" alt="${esc(U.alt || U.titre)}" loading="lazy">` : ''}
+  <div class="carton">${U.etiquette ? `<p class="etiquette">${esc(U.etiquette)}</p>` : ''}<h2>${esc(U.titre)}</h2>${U.texte ? `<p>${esc(U.texte)}</p>` : ''}<p class="bas">${U.prix ? `<b>${esc(U.prix)}</b>` : ''}<a class="bouton" href="#demande">${esc(A.libelle)}</a></p></div>
+</section>` : '';
+
+  const Ap = c.apropos, illustre = Ap.photo ? null : c.photos[c.film ? 0 : 1];
+  const apropos = Ap.texte ? `<section class="maison${Ap.photo || illustre || c.film ? '' : ' sans-image'}" id="maison" data-bloc="maison">
+  ${Ap.photo ? `<img src="${esc(im(Ap.photo))}" alt="" loading="lazy">` : illustre ? `<img src="${esc(im(illustre.src))}" alt="${esc(illustre.alt)}" loading="lazy">` : c.film ? vue(Math.min(2, (F ? F.l.length : 3))) : ''}
+  <div${ch('apropos')}><h2>${esc(Ap.titre)}</h2>${para(Ap.texte)}${Ap.reperes.length ? `<dl class="reperes">${Ap.reperes.map(x => `<div><dt>${esc(x.valeur)}</dt><dd>${esc(x.libelle)}</dd></div>`).join('')}</dl>` : ''}${Ap.portrait ? `<img class="portrait" src="${esc(im(Ap.portrait))}" alt="" loading="lazy">` : ''}</div>
 </section>` : '';
 
   const reste = c.photos.filter(x => x !== illustre && !(ouverture && !c.film && x === c.photos[0]));
-  const photos = reste.length ? `<section class="photos n${Math.min(reste.length, 5)}" data-bloc="photos" aria-label="Photos"${ch('photos')}>${reste.map(x => `<img src="${esc(im(x.src))}" alt="${esc(x.alt)}" loading="lazy">`).join('')}</section>` : '';
-  const avis = c.avis.length ? `<section class="avis" data-bloc="avis"${ch('avis')}><h2>Ce qu’on en dit</h2>${c.avis.map(x => `<blockquote><p>${esc(x.texte)}</p><footer>${esc(x.auteur)}, ${esc(x.source)}</footer></blockquote>`).join('')}</section>` : '';
+  const photos = reste.length ? `<section class="photos n${Math.min(reste.length, 5)}${reste.length >= 4 ? ` mur m${Math.min(reste.length, 12)}` : ''}" data-bloc="photos" aria-label="Photos"${ch('photos')}>${reste.length >= 4 ? '<h2>En images</h2>' : ''}<div>${reste.map(x => `<img src="${esc(im(x.src))}" alt="${esc(x.alt)}" loading="lazy">`).join('')}</div></section>` : '';
+  const N = c.note, avis = c.avis.length ? `<section class="avis" id="avis" data-bloc="avis"${ch('avis')}>
+  <div class="tete">${N ? `<p class="note"><b>${esc(N.valeur)}</b><span>sur 5${N.nombre ? ` · ${esc(N.nombre)} avis` : ''} ${esc(N.source)}</span></p>` : ''}<h2>Ce qu’on en dit</h2>${N?.lien ? `<a href="${esc(N.lien)}" rel="noopener" target="_blank">Lire tous les avis</a>` : ''}</div>
+  <div class="file" tabindex="0" role="group" aria-label="Avis de clients">${c.avis.map(x => `<blockquote><p>${esc(x.texte)}</p><footer>${esc(x.auteur)}${x.quand ? ` · ${esc(x.quand)}` : ''} · ${esc(x.source)}</footer></blockquote>`).join('')}</div>
+  ${c.exemple ? '<p class="petit">Avis d’exemple, pour montrer la rubrique. Sur le site d’un commerce, seuls ses vrais avis s’affichent.</p>' : ''}
+</section>` : '';
+  const questions = c.questions.length ? `<section class="questions" id="questions" data-bloc="questions"${ch('questions')}>
+  <h2>Questions fréquentes</h2>
+  <div>${c.questions.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.r)}</p></details>`).join('')}</div>
+</section>` : '';
 
   const demande = `<section class="demande" id="demande" data-bloc="demande">
   <div><h2${ch('action')}>${esc(A.titre)}</h2>${tel ? `<p>Ou par téléphone${mobile(tel) ? ', appel ou message' : ''} : ${appel()}</p>` : ''}</div>
@@ -108,13 +138,13 @@ export function rendPage(c, o = {}) {
   <div><p>${[lieu.map(esc).join(', '), appel(), c.courriel && `<a href="mailto:${esc(c.courriel)}">${esc(c.courriel)}</a>`].filter(Boolean).join('<br>')}</p>
   <p>${[['Instagram', c.reseaux.instagram], ['Facebook', c.reseaux.facebook]].filter(x => x[1]).map(([t, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${t}</a>`).join('<br>')}</p>
   <details${ch('legal')}><summary>Mentions légales et données personnelles</summary>${mentions.map(x => `<p>${esc(x)}</p>`).join('')}</details></div>
-  ${F ? `<p class="petit">Images d’illustration. ${esc(F.credits)}</p>` : ''}${!F && PHOTOS[c.metier] && c.photos.some(x => x.src.startsWith('films/' + PHOTOS[c.metier].dossier + '/')) ? `<p class="petit">Images d’illustration. ${esc(PHOTOS[c.metier].credits)}</p>` : ''}
+  ${F ? `<p class="petit">Images d’illustration. ${esc(F.credits)}</p>` : ''}${c.credits ? `<p class="petit">${F ? '' : 'Images d’illustration. '}${esc(c.credits)}</p>` : ''}${!F && PHOTOS[c.metier] && c.photos.some(x => x.src.startsWith('films/' + PHOTOS[c.metier].dossier + '/')) ? `<p class="petit">Images d’illustration. ${esc(PHOTOS[c.metier].credits)}</p>` : ''}
   ${o.mention ? `<p class="petit">Site réalisé avec <a href="${esc(o.mention)}" rel="noopener">Timinov</a></p>` : ''}
 </footer>`;
 
-  const motsBande = [...new Set([...c.offre.items.map(x => x.nom), c.ville].filter(Boolean))].slice(0, 9);
-  const bande = (c.film || c.photos[0]) && motsBande.length >= 3 ? `<div class="defile" aria-hidden="true"><p>${[0, 1].map(() => motsBande.map(x => `<span>${esc(x)}</span>`).join('')).join('')}</p></div>` : '';
-  const corps = { plein: [ouverture, film, pratique, bande, offre, apropos, photos, avis, demande, venir], carte: [ouverture, film, pratique, bande, apropos, offre, photos, avis, venir, demande], direct: [ouverture, pratique, bande, film, offre, demande, apropos, photos, avis, venir] }[c.style].filter(Boolean).join('\n\n');
+  const motsBande = c.atouts.length >= 3 ? c.atouts : [...new Set([...c.offre.items.map(x => x.nom), c.ville].filter(Boolean))].slice(0, 9);
+  const bande = (c.film || c.photos[0] || c.atouts.length >= 3) && motsBande.length >= 3 ? `<div class="defile" data-bloc="bande" aria-hidden="true"><p>${[0, 1].map(() => motsBande.map(x => `<span>${esc(x)}</span>`).join('')).join('')}</p></div>` : '';
+  const corps = { plein: [ouverture, film, pratique, bande, une, vedettes, offre, apropos, photos, avis, demande, venir, questions], carte: [ouverture, film, pratique, bande, une, apropos, vedettes, offre, photos, avis, venir, demande, questions], direct: [ouverture, pratique, bande, film, une, vedettes, offre, demande, apropos, photos, avis, questions, venir] }[c.style].filter(Boolean).join('\n\n');
   const donnees = { '@context': 'https://schema.org', '@type': m.schema || 'LocalBusiness', name: c.nom, description: desc, ...(o.url ? { url: o.url } : {}), ...(tel ? { telephone: telLien(tel) } : {}), ...(c.courriel ? { email: c.courriel } : {}), ...(lieu.length ? { address: { '@type': 'PostalAddress', streetAddress: c.rue || undefined, postalCode: c.cp || undefined, addressLocality: c.ville || undefined, addressCountry: 'FR' } } : {}), ...(c.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } } : {}), ...(o.url && c.film ? { image: new URL(dossier + 'a-l.webp', o.url).href } : {}) };
   const lignes = reference(c.nom, c.ecriture, 1) < 7.6 ? 1 : 2, sol = c.style === 'direct' ? encreOk : accent, saisie = contraste('#ffffff', sol) < 1.35 ? melange(sol, '#000000', .08) : '#ffffff', surAccent = surCouleur(accent), teinte = vive(fond), direct = c.style === 'direct', btn = !direct ? surAccent : contraste(accent, sol) >= 1.8 ? accent : fond, surBtn = !direct ? accent : btn === accent ? surAccent : encreOk, sombre = contraste(fond, '#ffffff') > 4.5;
 

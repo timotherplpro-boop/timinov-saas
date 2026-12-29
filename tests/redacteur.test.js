@@ -26,16 +26,26 @@ test('au démarrage, le serveur dit si la clé Claude répond', async () => {
   const d = JSON.parse(faux.appels.find(a => a[1] === '/claude')[2]); assert.equal(d.output_config.format.type, 'json_schema'); assert.equal(d.model, 'claude-sonnet-5-6');
 });
 
-test('un site écrit par Claude : premier jet corrigé, vrai prix gardé, prix inventé jeté', async () => {
-  const items = [{ nom: 'Baguette', detail: 'Cuite au four à bois', prix: '1,20 €' }, { nom: 'Pain au levain', detail: 'Le vendredi', prix: '4 €' }, { nom: 'Pains spéciaux', detail: '', prix: '' }, { nom: 'Viennoiseries', detail: '', prix: '' }, { nom: 'Gâteaux', detail: 'Sur commande', prix: '' }], seo = { titre: 'Boulangerie à Gaillac', description: 'Pain au four à bois, rue Portal.' };
+test('un site écrit par Claude : premier jet corrigé, vrai prix gardé, prix inventé jeté, rubriques tirées des notes seulement', async () => {
+  const items = [{ nom: 'Baguette', detail: 'Cuite au four à bois', prix: '1,20 €', rubrique: 'Pains' }, { nom: 'Pain au levain', detail: 'Le vendredi', prix: '4 €', rubrique: 'Pains' }, { nom: 'Pains spéciaux', detail: '', prix: '', rubrique: 'Pains' }, { nom: 'Viennoiseries', detail: '', prix: '', rubrique: 'Douceurs' }, { nom: 'Gâteaux', detail: 'Sur commande', prix: '', rubrique: 'Douceurs' }], seo = { titre: 'Boulangerie à Gaillac', description: 'Pain au four à bois, rue Portal.' };
   faux.jets = [
     { accroche: 'Découvrez notre pain depuis 1987 !', phrase: 'Rue Portal, à Gaillac.', offre: { titre: 'Dans la vitrine', items }, apropos: { titre: 'La maison', texte: 'Le pain cuit au four à bois.' }, legendes: [], seo },
-    { accroche: 'Du pain cuit au feu de bois.', phrase: 'Rue Portal, à Gaillac, de 7 h à 19 h. Le pain au levain sort le vendredi.', offre: { titre: 'Dans la vitrine', items }, apropos: { titre: 'La maison', texte: 'Le pain cuit au four à bois. Le vendredi, c’est le jour du pain au levain.' }, legendes: [], seo },
+    { accroche: 'Du pain cuit au feu de bois.', phrase: 'Rue Portal, à Gaillac, de 7 h à 19 h. Le pain au levain sort le vendredi.', offre: { titre: 'Dans la vitrine', items }, apropos: { titre: 'La maison', texte: 'Le pain cuit au four à bois. Le vendredi, c’est le jour du pain au levain.', reperes: [{ valeur: '1987', libelle: 'ouverture de la boulangerie' }, { valeur: '19 h', libelle: 'fermeture' }] }, legendes: [], seo,
+      atouts: ['Four à bois', 'Pain au levain le vendredi'], une: { etiquette: 'Le vendredi', titre: 'Pain au levain', texte: 'Il sort du four à bois une fois par semaine.', prix: '4 €' }, questions: [{ q: 'Quel jour sort le pain au levain ?', r: 'Le vendredi.' }] },
   ];
   Object.assign(process.env, { DATA_DIR: join(D, 'direct'), ANTHROPIC_API_KEY: 'cle-d-essai', ANTHROPIC_URL: claude });
   const { ecrisSite, sante } = await import('../serveur/generation.js'), avant = faux.appels.length;
-  const r = await ecrisSite({ nom: 'Au Pain levé', metier: 'boulangerie', ville: 'Gaillac', rue: '6 rue Portal', cp: '81600', horaires: 'Tu-Sa 07:00-19:00' }, {}, 'Four à bois. Pain au levain le vendredi. Baguette 1,20 €.');
+  const r = await ecrisSite({ nom: 'Au Pain levé', metier: 'boulangerie', ville: 'Gaillac', rue: '6 rue Portal', cp: '81600', horaires: 'Tu-Sa 07:00-19:00' }, {}, 'Four à bois. Pain au levain le vendredi. Baguette 1,20 €. Ouvert en 1987.');
   const A = faux.appels.slice(avant).filter(a => a[1] === '/claude'); assert.equal(A.length, 2, 'un jet puis une correction'); assert.match(JSON.parse(A[1][2]).messages[0].content, /mot banni|point d’exclamation|nombre absent/);
   assert.equal(r.par, 'claude'); assert.equal(r.alerte, undefined); assert.equal(r.contenu.accroche, 'Du pain cuit au feu de bois.'); assert.equal(sante.redacteur, 'pret');
   const prix = Object.fromEntries(r.contenu.offre.items.map(i => [i.nom, i.prix])); assert.equal(prix.Baguette, '1,20 €'); assert.equal(prix['Pain au levain'], '', 'le 4 € n’est pas dans les notes');
+  const c = r.contenu; assert.deepEqual(c.offre.items.map(i => i.rubrique), ['Pains', 'Pains', 'Pains', 'Douceurs', 'Douceurs']); assert.deepEqual(c.atouts, ['Four à bois', 'Pain au levain le vendredi']);
+  assert.equal(c.une.titre, 'Pain au levain'); assert.equal(c.une.prix, '', 'le prix de la une doit être dans les notes'); assert.equal(c.questions.length, 1);
+  assert.deepEqual(c.apropos.reperes, [{ valeur: '1987', libelle: 'ouverture de la boulangerie' }], 'un repère vient des notes : 19 h, connu par la fiche seulement, ne passe pas');
+
+  /* sans notes : le rédacteur peut ranger la liste en rubriques, mais rien de ce qui demande un fait ne passe */
+  faux.jets = [{ accroche: 'Du pain tous les matins.', phrase: 'Rue Portal, à Gaillac.', offre: { titre: 'Dans la vitrine', items: items.map(i => ({ ...i, prix: '' })) }, apropos: { titre: 'La maison', texte: 'Le pain sort du four le matin.', reperes: [{ valeur: '6', libelle: 'rue Portal' }] }, legendes: [], seo,
+    atouts: ['Parking gratuit'], une: { etiquette: 'La spécialité', titre: 'Pain de campagne', texte: 'Le pain de la maison.', prix: '' }, questions: [{ q: 'Peut-on payer par carte ?', r: 'Oui.' }] }];
+  const s2 = (await ecrisSite({ nom: 'Au Pain levé', metier: 'boulangerie', ville: 'Gaillac', rue: '6 rue Portal', cp: '81600' }, {}, '')).contenu;
+  assert.deepEqual([s2.atouts.length, s2.une, s2.questions.length, s2.apropos.reperes.length], [0, null, 0, 0], 'sans notes, ni atout, ni une, ni question, ni repère'); assert.equal(s2.offre.items[0].rubrique, 'Pains'); assert.equal(s2.accroche, 'Du pain tous les matins.');
 });
