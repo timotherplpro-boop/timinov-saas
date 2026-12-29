@@ -26,7 +26,7 @@ Vérité
 Formats
 - accroche : 45 caractères au plus. Ce qu'on y fait ou ce que le client y gagne, pas un slogan.
 - phrase : 110 caractères au plus. Elle complète l'accroche avec le lieu ou le moment.
-- offre : 5 à 7 prestations, les plus demandées d'abord. D'abord celles que donnent les notes et la fiche. Complète avec celles des textes actuels seulement s'il en manque pour arriver à cinq, et n'en invente aucune. nom : 30 caractères au plus. detail : 90 au plus, ce qui est compris ou pour qui c'est. prix : seulement s'il est dans les notes, écrit comme « 12 € », ou « dès 12 € » quand les notes disent « à partir de », sinon une chaîne vide.
+- offre : 5 à 7 prestations, les plus demandées d'abord. D'abord celles que donnent les notes et la fiche. Complète avec celles des textes actuels seulement s'il en manque pour arriver à cinq, et n'en invente aucune. nom : 30 caractères au plus. detail : 90 au plus, ce qui est compris ou pour qui c'est ; laisse-le vide plutôt que de redire le nom ou une autre ligne. prix : seulement s'il est dans les notes, écrit comme « 12 € », ou « dès 12 € » quand les notes disent « à partir de », sinon une chaîne vide.
 - apropos.texte : 3 à 5 phrases, 450 caractères au plus. D'abord ce que le client trouve en arrivant, ou ce qui se passe quand il appelle (sans écrire « vous poussez la porte »), ensuite ce que les notes apprennent, le plus utile d'abord. Ne redonne ni l'adresse ni les horaires : ils sont déjà sur la page. Jamais d'histoire inventée.
 - seo.titre : 60 caractères au plus, avec le métier et la ville. seo.description : 150 au plus, avec ce qu'on y fait et comment venir.
 
