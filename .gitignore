@@ -1,0 +1,5 @@
+.env
+donnees/
+node_modules/
+demo-construite/
+.DS_Store

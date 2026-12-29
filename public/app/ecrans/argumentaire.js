@@ -1,0 +1,10 @@
+// Tout ce qu'on peut dire, dans l'ordre, avec le nom du commerce déjà dedans.
+import { ecran, h, api, mets, S, vers, champ, bouton, copie } from '../noyau.js';
+import { APPEL, VISITE, COURRIEL, RELANCE, OBJECTIONS, remplis, valeurs } from '../../partage/argumentaire.js';
+ecran('/app/argumentaire', async () => {
+  const L = (await api('GET', '/api/prospects')).filter(p => !['vendu', 'perdu'].includes(p.etape)); let p = L[0] || null, partie = 'appel'; const Z = h('div.argumentaire'), corps = h('div');
+  const script = (E, v) => h('ol.script', E.map(e => h('li', h('h3', e.titre), e.dit.map(t => h('blockquote', remplis(t, v))), h('p.pense', e.pense)))), lettre = (nom, M, v) => h('section.lettre', h('h3', nom), h('p.objet', h('b', 'Objet : '), remplis(M.objet, v)), h('pre', remplis(M.texte, v)), p ? h('p', vers('/app/prospects/' + p.id, 'L’écrire depuis sa fiche')) : bouton('Copier', () => copie(remplis(M.texte, v)), '.clair'));
+  const dessine = () => { const v = valeurs({ prospect: p, compte: S.compte, prix: p?.prix }); mets(corps, h('div.onglets', { role: 'group', 'aria-label': 'Partie' }, [['appel', 'L’appel'], ['visite', 'La visite'], ['objections', 'Les réponses'], ['courriel', 'L’e-mail']].map(([k, n]) => h('button', { type: 'button', 'aria-pressed': String(k === partie), onclick: () => { partie = k; dessine(); } }, n))),
+    partie === 'appel' ? script(APPEL, v) : partie === 'visite' ? script(VISITE, v) : partie === 'objections' ? h('dl.reponses', OBJECTIONS.map(([q, r]) => h('div', h('dt', q), h('dd', remplis(r, v))))) : [h('p', 'Un commerce à la fois, à une adresse publiée pour son activité. Pas de prix, pas de promesse sur Google, une seule relance cinq jours plus tard.'), lettre('Premier message', COURRIEL, v), lettre('Relance', RELANCE, v)]); };
+  mets(Z, h('header.titre', h('h1', 'Argumentaire'), L.length ? champ('Pour', { type: 'choix', options: L.map(x => [x.id, x.nom]), value: p.id, onchange: e => { p = L.find(x => x.id === e.target.value); dessine(); } }) : h('p', 'Garde un commerce dans ta liste : son nom et sa ville viendront se mettre dans les phrases.')), corps); dessine(); return Z;
+});

@@ -1,0 +1,8 @@
+.env
+.git
+donnees
+node_modules
+demo-construite
+tests
+outils
+*.md

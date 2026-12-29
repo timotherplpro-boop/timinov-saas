@@ -1,0 +1,15 @@
+# Pour un petit serveur (VPS) : l'application et Caddy, qui crée tout seul le certificat de chaque domaine de commerçant.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment: { PORT: "3000", DATA_DIR: /data }
+    volumes: ["donnees:/data"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAINE: "${DOMAINE}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+volumes: { donnees: {}, caddy: {} }

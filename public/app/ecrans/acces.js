@@ -1,0 +1,19 @@
+// Connexion, inscription, mot de passe.
+import { ecran, h, api, va, vers, champ, forme, rafraichis, S } from '../noyau.js';
+import { OFFRES } from '../../partage/offres.js';
+const suite = q => { const s = q.get('suite') || ''; return /^\/app(\/|$)/.test(s) ? s : '/app'; };
+const page = (titre, ...k) => h('div.acces', h('a.marque', { href: '/' }, 'Timinov'), h('div', h('h1', titre), ...k));
+const mdp = (n = 'Mot de passe', p = {}) => { const c = champ(n, { name: 'mdp', type: 'password', required: true, minlength: 10, maxlength: 200, autocomplete: 'current-password', ...p }), i = c.querySelector('input'), b = h('button.lien', { type: 'button', onclick: () => { i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Afficher' : 'Masquer'; } }, 'Afficher'); i.after(b); c.classList.add('secret'); return c; };
+
+ecran('/app/connexion', (_, q) => { if (S.compte) { va('/app', { remplace: true }); return ''; } return page('Content de te revoir', forme({}, async d => { await api('POST', '/api/connexion', d); await rafraichis(); va(suite(q), { remplace: true }); }, champ('E-mail', { name: 'courriel', type: 'email', required: true, autocomplete: 'email' }), mdp(), h('button.bouton', 'Se connecter')), h('p.deux', vers('/app/mot-de-passe', 'Mot de passe oublié'), vers('/app/inscription', 'Créer un compte'))); }, { libre: true });
+
+ecran('/app/inscription', (_, q) => {
+  if (S.compte) { va('/app/abonnement' + (q.get('offre') ? `?offre=${q.get('offre')}&periode=${q.get('periode') || 'mois'}` : ''), { remplace: true }); return ''; } const o = OFFRES.find(x => x.id === q.get('offre') && x.mois);
+  return page('Crée ton compte', h('p', o ? `Tu commences avec ${OFFRES[0].credits} crédits offerts. L’offre ${o.nom} se choisit juste après.` : `${OFFRES[0].credits} crédits pour essayer. Aucune carte demandée.`),
+    forme({}, async (d, f) => { await api('POST', '/api/inscription', { ...d, conditions: f.elements.conditions.checked }); await rafraichis(); va(o ? `/app/abonnement?offre=${o.id}&periode=${q.get('periode') || 'mois'}` : '/app/radar', { remplace: true }); }, champ('Prénom', { name: 'nom', autocomplete: 'given-name', required: true, maxlength: 60, aide: 'Il sera dans tes scripts d’appel.' }), champ('E-mail', { name: 'courriel', type: 'email', required: true, autocomplete: 'email' }), mdp('Mot de passe', { autocomplete: 'new-password', aide: 'Au moins 10 caractères. Une phrase courte fait très bien l’affaire.' }),
+      h('label.coche', h('input', { type: 'checkbox', name: 'conditions', required: true }), h('span', 'J’accepte les ', h('a', { href: '/conditions', target: '_blank' }, 'conditions'), ' et j’ai lu la ', h('a', { href: '/confidentialite', target: '_blank' }, 'page confidentialité'), '.')), h('button.bouton', 'Créer mon compte')), h('p.deux', vers('/app/connexion', 'J’ai déjà un compte')));
+}, { libre: true });
+
+ecran('/app/mot-de-passe', () => { const fin = h('div'); return page('Mot de passe oublié', h('p', 'Écris ton adresse : tu recevras un lien valable une heure.'), forme({}, async (d, f) => { await api('POST', '/api/mdp-oublie', d); f.replaceWith(h('p.bien', { role: 'status' }, 'Si un compte existe avec cette adresse, le lien est parti. Pense à regarder dans les indésirables.')); }, champ('E-mail', { name: 'courriel', type: 'email', required: true, autocomplete: 'email' }), h('button.bouton', 'Recevoir le lien')), fin, h('p.deux', vers('/app/connexion', 'Revenir à la connexion'))); }, { libre: true });
+
+ecran('/app/nouveau-mot-de-passe', (_, q) => page('Choisis un nouveau mot de passe', forme({}, async d => { await api('POST', '/api/mdp-nouveau', { ...d, jeton: q.get('jeton') }); await rafraichis(); va('/app', { remplace: true }); }, mdp('Nouveau mot de passe', { autocomplete: 'new-password', aide: 'Au moins 10 caractères.' }), h('button.bouton', 'Enregistrer et entrer'))), { libre: true });

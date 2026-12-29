@@ -1,0 +1,28 @@
+// Les sites : la liste, la création à partir de trois rendus, les demandes reçues.
+import { ecran, h, api, mets, $, S, vers, va, champ, forme, bouton, dis, oups, copie, nombre, pluriel, quand, mobile, telLien, courrielOk, rafraichis } from '../noyau.js';
+import { vignette, lieu } from './commun.js';
+import { optionsMetier } from './radar.js';
+import { metier } from '../../partage/metiers.js';
+import { contenuDepuisFiche } from '../../partage/contenu.js';
+import { propositions, STYLES, FILMS, PALETTES } from '../../partage/modeles.js';
+import { COUTS } from '../../partage/offres.js';
+
+ecran('/app/sites', async () => {
+  const L = await api('GET', '/api/sites'); if (!L.length) return h('div.vide', h('h1', { 'data-titre': 'Sites' }, 'Pas encore de maquette.'), h('p', 'Choisis un commerce que tu connais bien. En une minute, tu as sa page avec son nom, ses horaires et un film.'), h('p.gestes', vers('/app/sites/nouveau', { class: 'bouton' }, 'Faire une maquette'), vers('/app/prospects', { class: 'bouton clair' }, 'Partir d’un prospect')));
+  const n = L.filter(s => s.etat === 'en_ligne').length;
+  return h('div.sites', h('header.titre', h('h1', 'Sites'), h('p', `${pluriel(n, 'site')} en ligne${S.compte.limites.enLigne ? ` sur ${S.compte.limites.enLigne}` : ''}, ${pluriel(L.length - n, 'maquette')}.`), h('p.gestes', vers('/app/sites/nouveau', { class: 'bouton' }, 'Faire une maquette'))),
+    h('ul.galerie', L.map(s => h('li', vers('/app/sites/' + s.id, { class: 'image', 'aria-label': `Ouvrir ${s.nom}` }, vignette(s.contenu, s.film)), h('div', vers('/app/sites/' + s.id, { class: 'nom' }, s.nom), h('p', s.etat === 'en_ligne' ? [h('span.etat.vendu', 'En ligne'), ` ${pluriel(s.visites30, 'visite')} en 30 jours`] : [h('span.etat', 'Maquette'), s.vuesMaquette ? ` ouverte ${nombre(s.vuesMaquette)} fois, ${quand(s.vueMaquette)}` : ' pas encore ouverte']), h('p', s.demandes ? vers(`/app/sites/${s.id}/demandes`, s.nonLues ? `${pluriel(s.nonLues, 'nouvelle demande', 'nouvelles demandes')}` : pluriel(s.demandes, 'demande reçue', 'demandes reçues')) : null, s.aPublier ? h('span.gare', 'Changements à publier') : null))))));
+});
+
+ecran('/app/sites/nouveau', async (_, q) => {
+  const p = q.get('prospect') ? await api('GET', '/api/prospects/' + q.get('prospect')) : null, f = p ? { ...p } : { nom: '', metier: q.get('metier') || 'restaurant', ville: '' }; let choix = Math.min(2, Math.max(0, +q.get('rendu') || 0)); const sansFilm = h('p.petit'), Z = h('div.nouveau'), G = h('div.rendus', { role: 'radiogroup', 'aria-label': 'Rendu' });
+  const dessine = () => { const P = propositions(f.metier); sansFilm.textContent = P[0].film ? '' : 'Ce métier n’a pas encore de film prêt. Deux photos du commerce ou vingt secondes de vidéo, et la page aura le sien.'; mets(G, P.map((c, k) => h('label', { class: k === choix ? 'la' : '' }, h('input', { type: 'radio', name: 'rendu', value: k, checked: k === choix, onchange: () => { choix = k; G.querySelectorAll('label').forEach((l, i) => l.classList.toggle('la', i === k)); } }), vignette(contenuDepuisFiche({ ...f, nom: f.nom || 'Le nom du commerce' }, c), null, { l: 1180, H: 820 }), h('span', h('b', STYLES[c.style].nom), h('small', STYLES[c.style][c.film ? 'phrase' : 'sans']))))); };
+  let t; const change = x => { Object.assign(f, x); clearTimeout(t); t = setTimeout(dessine, 350); };
+  mets(Z, h('header.titre', h('h1', { 'data-titre': 'Nouvelle maquette' }, p ? `Une page pour ${p.nom}` : 'Une nouvelle maquette'), p ? h('p', lieu(p)) : h('p', 'Le nom, le métier, la ville. Le reste se remplit et se corrige après.')),
+    forme({}, async d => { const s = await api('POST', '/api/sites', { ...(p ? { prospect: p.id } : { nom: f.nom, metier: f.metier, ville: f.ville }), ...propositions(f.metier)[choix], notes: d.notes }); await rafraichis().catch(() => { }); if (s.alerte) dis(s.alerte); va('/app/sites/' + s.id, { remplace: true }); },
+      !p && h('div.trio', champ('Nom du commerce', { name: 'nom', required: true, maxlength: 60, oninput: e => change({ nom: e.target.value }) }), champ('Métier', { type: 'choix', options: optionsMetier(null), value: f.metier, onchange: e => change({ metier: e.target.value }) }), champ('Commune', { name: 'ville', maxlength: 60, oninput: e => change({ ville: e.target.value }) })),
+      h('h2', 'Choisis un rendu'), G, sansFilm, S.services.redacteur && champ('Ce que tu sais de lui', { name: 'notes', type: 'long', rows: 3, maxlength: 1500, placeholder: 'Four à bois, terrasse sur la place, ouvert le dimanche midi…', aide: 'Le rédacteur s’en sert. Il n’invente ni prix, ni avis, ni ancienneté.' }), h('p.gestes', h('button.bouton', `Faire cette maquette, ${COUTS.site} crédits`)))); dessine(); return Z;
+});
+
+ecran('/app/sites/:id/demandes', async ({ id }) => { const [s, L] = await Promise.all([api('GET', '/api/sites/' + id), api('GET', `/api/sites/${id}/demandes`)]); return h('div', h('p.retour', vers('/app/sites', 'Sites')), h('header.titre', h('h1', { 'data-titre': 'Demandes' }, `Demandes pour ${s.nom}`), h('p', s.contenu.courriel ? `Elles partent aussi par e-mail à ${s.contenu.courriel}.` : 'L’e-mail du commerçant manque : elles arrivent chez toi pour l’instant.')), listeDemandes(L)); });
+export const listeDemandes = L => L.length ? h('ul.lignes.demandes', L.map(m => h('li', h('div', h('b.nom', m.nom), h('span', courrielOk(m.contact) ? h('a', { href: 'mailto:' + m.contact }, m.contact) : h('a', { href: 'tel:' + telLien(m.contact) }, m.contact), `, ${quand(m.quand, true)}`), h('dl', m.contenu.map(([k, v]) => h('div', h('dt', k), h('dd', v)))))))) : h('p.rien', 'Aucune demande pour l’instant.');
