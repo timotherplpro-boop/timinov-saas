@@ -1,7 +1,7 @@
 // Fabrique la page d'un commerce. Même code sur le serveur (mise en ligne) et dans l'éditeur (aperçu en direct).
 import { esc, telJoli, telLien, surCouleur, lisible, melange, contraste, mobile } from './outils.js';
 import { metier, ACTIONS } from './metiers.js';
-import { FILMS, ECRITURES, placesPerso } from './modeles.js';
+import { FILMS, ECRITURES, placesPerso, PHOTOS } from './modeles.js';
 import { reference } from './largeurs.js';
 
 /** Un fond déjà coloré sert de couleur d'affiche ; un fond clair laisse la place à l'accent. */
@@ -108,11 +108,13 @@ export function rendPage(c, o = {}) {
   <div><p>${[lieu.map(esc).join(', '), appel(), c.courriel && `<a href="mailto:${esc(c.courriel)}">${esc(c.courriel)}</a>`].filter(Boolean).join('<br>')}</p>
   <p>${[['Instagram', c.reseaux.instagram], ['Facebook', c.reseaux.facebook]].filter(x => x[1]).map(([t, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${t}</a>`).join('<br>')}</p>
   <details${ch('legal')}><summary>Mentions légales et données personnelles</summary>${mentions.map(x => `<p>${esc(x)}</p>`).join('')}</details></div>
-  ${F ? `<p class="petit">Images d’illustration. ${esc(F.credits)}</p>` : ''}
+  ${F ? `<p class="petit">Images d’illustration. ${esc(F.credits)}</p>` : ''}${!F && PHOTOS[c.metier] && c.photos.some(x => x.src.startsWith('films/' + PHOTOS[c.metier].dossier + '/')) ? `<p class="petit">Images d’illustration. ${esc(PHOTOS[c.metier].credits)}</p>` : ''}
   ${o.mention ? `<p class="petit">Site réalisé avec <a href="${esc(o.mention)}" rel="noopener">Timinov</a></p>` : ''}
 </footer>`;
 
-  const corps = { plein: [ouverture, film, pratique, offre, apropos, photos, avis, demande, venir], carte: [ouverture, film, pratique, apropos, offre, photos, avis, venir, demande], direct: [ouverture, pratique, film, offre, demande, apropos, photos, avis, venir] }[c.style].filter(Boolean).join('\n\n');
+  const motsBande = [...new Set([...c.offre.items.map(x => x.nom), c.ville].filter(Boolean))].slice(0, 9);
+  const bande = (c.film || c.photos[0]) && motsBande.length >= 3 ? `<div class="defile" aria-hidden="true"><p>${[0, 1].map(() => motsBande.map(x => `<span>${esc(x)}</span>`).join('')).join('')}</p></div>` : '';
+  const corps = { plein: [ouverture, film, pratique, bande, offre, apropos, photos, avis, demande, venir], carte: [ouverture, film, pratique, bande, apropos, offre, photos, avis, venir, demande], direct: [ouverture, pratique, bande, film, offre, demande, apropos, photos, avis, venir] }[c.style].filter(Boolean).join('\n\n');
   const donnees = { '@context': 'https://schema.org', '@type': m.schema || 'LocalBusiness', name: c.nom, description: desc, ...(o.url ? { url: o.url } : {}), ...(tel ? { telephone: telLien(tel) } : {}), ...(c.courriel ? { email: c.courriel } : {}), ...(lieu.length ? { address: { '@type': 'PostalAddress', streetAddress: c.rue || undefined, postalCode: c.cp || undefined, addressLocality: c.ville || undefined, addressCountry: 'FR' } } : {}), ...(c.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } } : {}), ...(o.url && c.film ? { image: new URL(dossier + 'a-l.webp', o.url).href } : {}) };
   const lignes = reference(c.nom, c.ecriture, 1) < 7.6 ? 1 : 2, sol = c.style === 'direct' ? encreOk : accent, saisie = contraste('#ffffff', sol) < 1.35 ? melange(sol, '#000000', .08) : '#ffffff', surAccent = surCouleur(accent), teinte = vive(fond), direct = c.style === 'direct', btn = !direct ? surAccent : contraste(accent, sol) >= 1.8 ? accent : fond, surBtn = !direct ? accent : btn === accent ? surAccent : encreOk, sombre = contraste(fond, '#ffffff') > 4.5;
 

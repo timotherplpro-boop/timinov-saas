@@ -61,3 +61,13 @@ export function propositions(idMetier) {
   const m = metier(idMetier), r = reglages(m.id), S3 = [r.style, ...Object.keys(STYLES).filter(s => s !== r.style)], E3 = [r.ecriture, ...Object.keys(ECRITURES).filter(e => e !== r.ecriture)], P3 = [r.palette, ...VOISINES[m.famille].filter(p => p !== r.palette)];
   return [0, 1, 2].map(k => ({ style: S3[k], ecriture: k ? E3[(k + m.id.length) % (E3.length - 1) + 1] : E3[0], palette: P3[k], film: r.film, variante: k }));
 }
+
+/** Photos d'illustration pour les métiers qui n'ont pas encore de film : elles ouvrent la page tant que le commerce n'a pas donné les siennes. */
+export const PHOTOS = {
+  coiffeur: { dossier: 'pcoiffeur', alts: ['Brushing au séchoir et à la brosse ronde', 'Shampoing au bac'], credits: 'Photographies : Adam Winger et Lindsay Cash, sur Unsplash.' },
+  boulangerie: { dossier: 'pboulangerie', alts: ['Pains de campagne aux graines sur une table farinée', 'Vitrine de pains et de viennoiseries', 'Corbeille de pains'], credits: 'Photographies : Wesual Click, Yeh Xintong et mohamed hassouna, sur Unsplash.' },
+  garage: { dossier: 'pgarage', alts: ['Une main tient une clé au-dessus d’un moteur', 'Deux mains serrent un écrou sur un châssis rouge'], credits: 'Photographies : Christian Buehner et Nina Mercado, sur Unsplash.' },
+  plombier: { dossier: 'pplombier', alts: ['Un plombier resserre le siphon sous un évier', 'Un robinet qui goutte, en noir et blanc'], credits: 'Photographies : Timur Shakerzianov et PAN XIAOZHEN, sur Unsplash.' },
+  fleuriste: { dossier: 'pfleuriste', alts: ['Seaux de roses, de pivoines et d’anémones devant la boutique'], credits: 'Photographies : Alisa Anton, sur Unsplash.' },
+};
+export const photosMetier = id => PHOTOS[id] ? PHOTOS[id].alts.map((alt, k) => ({ src: `films/${PHOTOS[id].dossier}/f${k}-l.webp`, alt })) : [];
