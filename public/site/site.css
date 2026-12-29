@@ -139,3 +139,22 @@ p{margin:0}a{color:inherit;text-underline-offset:.18em;text-decoration-thickness
 }
 @media (max-height:560px) and (min-width:861px){.legende{bottom:76px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .entre{opacity:1;transform:none}}
+
+/* ---------- finition : arrondis, cartes, entrées au défilement ---------- */
+html{--r:14px;--R:clamp(22px,2.6vw,36px);--doux:color-mix(in srgb,var(--encre) 6%,var(--fond))}
+.bouton{border-radius:12px;gap:10px;transition:background .25s,color .25s,translate .35s var(--e),box-shadow .35s}.bouton::after{content:"→";transition:translate .35s var(--e)}
+@media (hover:hover){.bouton:hover{translate:0 -2px;box-shadow:0 14px 28px color-mix(in srgb,var(--encre) 22%,transparent)}.bouton:hover::after{translate:4px 0}.offre li:hover{translate:0 -4px;box-shadow:0 18px 36px color-mix(in srgb,var(--encre) 14%,transparent)}}
+.haut nav a{position:relative}.haut nav a:hover{text-decoration:none}.haut nav a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--e)}.haut nav a:hover::after{transform:none}
+.offre ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.offre li{padding:20px 22px 22px;border-radius:18px;background:var(--doux);align-content:start;transition:translate .4s var(--e),box-shadow .4s}.offre b,.s-plein .offre em{font-size:clamp(20px,1.7vw,26px)}
+.maison{margin-inline:clamp(8px,1.6vw,24px);border-radius:var(--R);overflow:hidden}
+.venir table{border-collapse:separate;border-spacing:0 6px}.venir th,.venir td{background:var(--doux);padding:12px 16px}.venir th{border-radius:12px 0 0 12px}.venir td{border-radius:0 12px 12px 0}
+.demande{margin-inline:clamp(8px,1.6vw,24px);border-radius:var(--R);overflow:hidden}.demande input,.demande select,.demande textarea{border-radius:12px}
+.pied{margin-inline:clamp(8px,1.6vw,24px);border-radius:var(--R) var(--R) 0 0}
+.photos img{border-radius:var(--r)}
+@media (max-width:860px){.offre ul{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+  main>section:not(.ouverture,.film,.pratique)>*{animation:leve-s linear both;animation-timeline:view();animation-range:entry 0% entry 55%}@keyframes leve-s{from{opacity:0;translate:0 46px}}
+  .maison,.demande{animation:ouvre-s linear both;animation-timeline:view();animation-range:entry 0% entry 70%}@keyframes ouvre-s{from{clip-path:inset(0 5vw round var(--R))}to{clip-path:inset(0 0 round var(--R))}}
+  .maison img{animation:glisse-s linear both;animation-timeline:view();animation-range:cover 0% cover 100%}@keyframes glisse-s{from{scale:1.14}to{scale:1}}
+}}
+.offre li{background:var(--fond);box-shadow:0 1px 0 color-mix(in srgb,var(--encre) 10%,transparent),0 10px 24px color-mix(in srgb,var(--encre) 7%,transparent)}
